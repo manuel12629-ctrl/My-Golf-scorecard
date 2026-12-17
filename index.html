@@ -275,6 +275,10 @@ details summary{cursor:pointer}
 .ana-v{text-align:right;line-height:1.05;min-width:52px}
 .ana-v b{font-family:var(--display);font-size:24px;display:block}
 .ana-v small{font-size:12px;font-weight:700}
+.ana-card ul{margin:4px 0 0;padding-left:18px} .ana-card li{margin:2px 0}
+.ana-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ana-h{font-size:13px;font-weight:700} .ana-h.good{color:var(--accent)} .ana-h.bad{color:var(--birdie)}
+.ana-tip{border-top:1px solid var(--line);padding-top:8px}
 .ana-v.good small{color:var(--birdie)} .ana-v.ok small{color:var(--accent)} .ana-v.meh small{color:var(--bogey)} .ana-v.bad small{color:var(--bogey)}
 .ana-link{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;text-align:left;font-size:14px;min-height:44px}
 .ana-link span:first-child{flex:1}
@@ -586,7 +590,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.33', APP_DATE = '30.10.2026';
+const APP_VERSION = '3.34', APP_DATE = '17.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -1352,7 +1356,7 @@ function clubFields(c, v){
 }
 /* ---------- Lochanalyse: wie habe ich jedes Loch in vergangenen Runden gespielt ---------- */
 function holeHistory(courseId){
-  const rs=myRounds().filter(r=>r.courseId===courseId && r.status==='done' && !r.mem);
+  const rs=myRounds().filter(r=>courseKey(r)===courseId && r.status==='done' && !r.mem);
   const by={};
   rs.forEach(r=>{ const rec=alloc(r.holes, r.ch);
     r.holes.forEach((h,i)=>{ if(h.s==null && !h.up) return;
@@ -1384,7 +1388,7 @@ function distBar(dist, tot){
   const L=[['e','var(--flag)'],['b','var(--birdie)'],['p','var(--accent)'],['bo','var(--bogey)'],['d','var(--muted)']];
   return `<div class="stackbar slim">${L.map(([k,c])=>dist[k]?`<div style="width:${dist[k]/tot*100}%;background:${c}"></div>`:'').join('')}</div>`;
 }
-function anaCourses(){ const ids=[...new Set(myRounds().filter(r=>r.status==='done'&&!r.mem).map(r=>r.courseId))]; return ids.map(id=>courseById(id)||{id, name:(myRounds().find(r=>r.courseId===id)||{}).courseName||id, holes:[]}); }
+function anaCourses(){ const ids=[...new Set(myRounds().filter(r=>r.status==='done'&&!r.mem).map(courseKey))]; return ids.map(id=>courseById(id)||{id, name:courseLabel(id, myRounds()), holes:[]}); }
 function anaPicSrc(courseId, n){ const x=holeInfo(courseId, n); return x.pic||x.own||null; }
 function anaThumb(courseId, n){
   const src=anaPicSrc(courseId, n);
@@ -1611,7 +1615,8 @@ const HELP_FUNCS=[
   ['Schwung-Vergleich', 'Unter Spielen findest du die acht Phasen des Eisenschwungs als Zeichnung, von vorne und von hinten, mit Merkpunkten und typischen Fehlern. Für Linkshänder lassen sich die Bilder spiegeln. Du kannst ein eigenes Video wählen, zu jeder Phase die passende Stelle merken und beides nebeneinander ansehen. Das Video bleibt auf dem Handy und wird nicht hochgeladen.'],
   ['Mehrere Spieler (Flight)', 'Spielen mehrere Spieler auf einem Handy, hat jeder pro Loch einen eigenen Block mit + und − und den Putts. Darunter stehen für jeden Spieler Fairway, Green, Bunker, Strafen und Ballverlust. Jeder Spieler hat eine eigene Farbe am Rand, so siehst du, was zu wem gehört.'],
   ['Runde abschliessen oder löschen', 'Nach dem letzten Loch «Runde abschliessen», dann siehst du die Scorekarte aller Spieler. Mit «Diese Runde löschen» unten bei jedem Loch verwirfst du eine laufende Runde, nach einer Sicherheitsabfrage.'],
-  ['Statistik', 'Durchschnitt, Trend, Fairways, Greens, Putts, Score-Verteilung und eine Handicap-Schätzung. Oben kannst du nach Platz und Zeitraum filtern.'],
+  ['Analyse nach der Runde', 'Nach dem Abschliessen zeigt die App eine kurze Analyse: wie die Runde im Vergleich zu deinen früheren Runden lief (auf demselben Platz, sobald es dort zwei gibt), was gut lief, was Schläge gekostet hat, die besten und teuersten Löcher und einen Hinweis fürs Training. Du findest sie auch später in jeder Runde unter den Kennzahlen.'],
+  ['Statistik', 'Durchschnitt, Trend, Fairways, Greens, Putts, Score-Verteilung und eine Handicap-Schätzung. Oben kannst du nach Platz und Zeitraum filtern. Runden auf nicht gespeicherten Plätzen mit gleichem Namen zählen als ein Platz.'],
   ['Lochanalyse', 'Zeigt für jeden Platz und jedes Loch, wie du es bisher gespielt hast: Durchschnitt, beste und schlechteste Ergebnisse, Fairways, Greens, Putts und jede einzelne Runde. Während einer Runde erscheint unter dem Loch deine Bilanz, falls du es schon einmal gespielt hast.'],
   ['Runden vergleichen', 'Zwei Runden nebeneinander, auch von anderen Spielern. Die Tabelle markiert den besseren Wert grün, darunter folgt der Vergleich Loch für Loch.'],
   ['Bag', 'Erst stellst du deinen Bag zusammen (welche Schläger du dabei hast), dann trägst du pro Schläger ein, wie weit du ihn schlägst und wann du ihn nimmst. Die Übersicht zeigt Lücken zwischen deinen Schlägern.'],
@@ -1906,6 +1911,29 @@ const courseById = id => { const d=S.dbCourses[id]; if(d) return d.deleted ? und
 /* Runde auf einem nicht gespeicherten Platz: die Runde trägt die Platzdaten selbst (r.adhocCourse) */
 function adhocById(id){ if(!id) return undefined; const r=Object.values(S.rounds||{}).find(x=>x && x.courseId===id && x.adhocCourse); return r ? {...r.adhocCourse, id, adhoc:true} : undefined; }
 const ADHOC='_adhoc';
+/* Gleichnamige Plätze zusammenfassen: Runden auf einem nicht gespeicherten Platz bekommen beim Start eine eigene ID.
+   Haben mehrere solche Runden denselben Platznamen (Gross/Klein, Leerzeichen, Akzente und Satzzeichen egal), zählen sie
+   als ein Platz. Gibt es unter «Plätze» einen Platz mit diesem Namen, gehören sie zu ihm. */
+const normName = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim();
+let _ckCache=null;
+function courseKeyMap(){
+  const sig=Object.keys(S.rounds||{}).length+'|'+Object.keys(S.dbCourses||{}).length;
+  if(_ckCache && _ckCache.rounds===S.rounds && _ckCache.db===S.dbCourses && _ckCache.sig===sig) return _ckCache.map;
+  const map={};
+  courses().forEach(c=>{ const k=normName(c.name); if(k && !map[k]) map[k]=c.id; });
+  Object.values(S.rounds||{}).filter(r=>r && r.adhocCourse && !(S.dbCourses[r.courseId] && !S.dbCourses[r.courseId].deleted))
+    .sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))
+    .forEach(r=>{ const k=normName(r.adhocCourse.name||r.courseName); if(k && !map[k]) map[k]=r.courseId; });
+  _ckCache={rounds:S.rounds, db:S.dbCourses, sig, map};
+  return map;
+}
+function courseKey(r){
+  if(!r) return null;
+  if(!r.adhocCourse) return r.courseId;
+  const d=S.dbCourses[r.courseId]; if(d && !d.deleted) return r.courseId;
+  return courseKeyMap()[normName(r.adhocCourse.name||r.courseName)] || r.courseId;
+}
+const courseLabel = (id, rs) => { const c=courseById(id); return (c && c.name) || ((rs||[]).find(x=>courseKey(x)===id)||{}).courseName || id; };
 function adhocForm(n){ return {name:'', n, par:Array(n).fill('4'), hcp:Array(n).fill(''), tee:'', crM:'', slM:'', crW:'', slW:''}; }
 function adhocHcpOk(ad){ const h=ad.hcp.slice(0,ad.n).map(x=>Math.round(+x)); return h.every(x=>x>=1&&x<=ad.n) && new Set(h).size===ad.n; }
 function adhocCourse(ad){
@@ -2036,7 +2064,7 @@ function render(){
   else if(v && v.name==='cmp'){ title='Runden vergleichen'; back='Zurück'; html=viewCompare(); }
   else if(v && v.name==='ana'){ title='Lochanalyse'; back='Zurück'; html=viewHoleTable(v.course); }
   else if(v && v.name==='anaHole'){ const c=courseById(v.course); title=`Loch ${v.n}${c?' · '+esc(c.name):''}`; back='Zurück'; html=viewHoleDetail(v.course, v.n); }
-  else if(v && v.name==='result'){ title='Rangliste'; html=viewResult(v.gid, v.list); }
+  else if(v && v.name==='result'){ title=(v.list&&v.list.length===1)||roundList().filter(r=>r.groupId===v.gid).length===1?'Runde beendet':'Rangliste'; html=viewResult(v.gid, v.list); }
   else if(v && v.name==='round'){ const r=S.rounds[v.id]; title=r?esc(r.courseName):'Runde'; back='Zurück'; html=r?viewRound(r):'<div class="empty"><b>Runde nicht gefunden</b></div>'; }
   else if(v && v.name==='course'){ const c=courseById(v.id); title=c?esc(c.name):'Platz'; back='Plätze'; html=c?viewCourse(c):'<div class="empty"><b>Platz nicht gefunden</b></div>'; }
   else if(v && v.name==='courseForm'){ title=S.form.isNew?'Neuer Platz':'Platz bearbeiten'; back='Abbrechen'; html=viewCourseForm(); }
@@ -2154,7 +2182,8 @@ function startCourseSet(v){
 function startRound(){
   const st=S.start; let c=startCourseObj(st);
   if(c && c.adhoc){ if(!String(st.ad.name||'').trim()){ toast('Bitte den Namen des Platzes eintragen.'); $('#ad-name')?.focus(); return; }
-    c={...c, id:'x'+uid()}; }
+    const same=courseKeyMap()[normName(st.ad.name)];
+    c={...c, id: same && !BUILTIN.some(b=>b.id===same) && !S.dbCourses[same] ? same : 'x'+uid()}; }
   if(activeGroupRounds().length){ toast('Es läuft bereits eine Runde.'); return; }
   if(!st.players.length){ toast('Bitte mindestens einen Spieler wählen.'); return; }
   if(st.players.some(p=>!p.pid && !String(p.name||'').trim())){ toast('Bitte den Namen des Gasts eintragen.'); return; }
@@ -2282,7 +2311,7 @@ function viewHole(r){
       ${holeMedia(r.courseId, h.n, r.teeName)}
     </section>
     ${holeNav(r, i)}
-    ${anaLink(r.courseId, h.n)}
+    ${anaLink(courseKey(r), h.n)}
     ${delActiveUI()}
     <p class="small muted">${esc(r.playerName||'')}${r.playerName?' · ':''}Tee ${esc(r.teeName)} · ${fmtDate(r.date)} · Spielvorgabe ${r.ch??'–'} ${last?'':` · <button class="btn ghost small" style="min-height:0;padding:0" data-a="toFinish">${r.editing?'Runde abschliessen und speichern':'Runde vorzeitig abschliessen'}</button>`}</p>
   </div>`;
@@ -2323,7 +2352,7 @@ function viewFlight(g){
       ${holeMedia(g[0].courseId, h0.n, (g.find(r=>r.profileId===S.me)||g[0]).teeName)}
     </section>
     ${holeNav(g[0], i)}
-    ${anaLink(g[0].courseId, h0.n)}
+    ${anaLink(courseKey(g[0]), h0.n)}
     ${delActiveUI()}
     <p class="small muted">${fmtDate(g[0].date)} · ${g.length} Spieler · <button class="btn ghost small" style="min-height:0;padding:0" data-a="toFinish">${g.some(r=>r.editing)?'Runde abschliessen und speichern':'Runde abschliessen'}</button></p>
   </div>`;
@@ -2391,6 +2420,92 @@ function scorecard(r){
     <div class="legend"><span><span class="mk eagle">2</span> Eagle</span><span><span class="mk birdie">3</span> Birdie</span><span><span class="mk bogey">5</span> Bogey</span><span><span class="mk double">6</span> Doppelbogey+</span><span>● GIR</span></div>`;
 }
 
+
+/* ---------- Kurze Analyse einer Runde ----------
+   Vergleicht die Runde mit den früheren abgeschlossenen Runden desselben Spielers (pro Loch gerechnet, so passen 9 und 18 Loch zusammen).
+   Ohne frühere Runden gelten einfache Richtwerte. Zeigt Stärken, Schwächen, beste und teuerste Löcher und einen Trainingshinweis. */
+function anaBase(r){
+  if(!r.profileId) return {list:[], same:false};
+  const prev=roundList().filter(x=>x.id!==r.id && x.profileId===r.profileId && x.status==='done' && !x.mem
+    && ((x.date||'')<(r.date||'') || ((x.date||'')===(r.date||'') && (x.createdAt||0)<(r.createdAt||0))));
+  const k=courseKey(r), here=prev.filter(x=>courseKey(x)===k);
+  return here.length>=2 ? {list:here.slice(0,10), same:true} : {list:prev.slice(0,10), same:false};
+}
+function anaRates(st){
+  const n=st.played-st.pickups;
+  return { vsH: st.played ? st.vs/st.played : null, fw: st.fwA ? st.fwH/st.fwA : null, gir: st.girA ? st.girH/st.girA : null,
+    putt: st.puttH ? st.putts/st.puttH : null, p3: st.puttH ? st.p3/st.puttH : null, pen: n>0 ? st.pen/n : null, scr: st.scrA ? st.scrH/st.scrA : null, n };
+}
+function roundAnalysis(r){
+  const st=rstats(r);
+  if(st.played<3) return '';
+  const me=anaRates(st), base=anaBase(r);
+  const bs=base.list.map(x=>anaRates(rstats(x)));
+  const avgOf = k => { const v=bs.map(x=>x[k]).filter(x=>x!=null); return v.length>=2 ? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  const B={vsH:avgOf('vsH'), fw:avgOf('fw'), gir:avgOf('gir'), putt:avgOf('putt'), p3:avgOf('p3'), pen:avgOf('pen'), scr:avgOf('scr')};
+  const P = v => Math.round(v*100)+' %';
+  const good=[], bad=[];
+  // Fairways, Greens, Putts, Strafschläge: gegen den eigenen Schnitt, sonst gegen Richtwerte
+  if(me.fw!=null && st.fwA>=3){
+    if(B.fw!=null){ const d=me.fw-B.fw; if(d>=0.1) good.push([d*10, `Fairways: ${P(me.fw)} getroffen, sonst ${P(B.fw)}.`]); else if(d<=-0.1) bad.push([-d*10, `Fairways: nur ${P(me.fw)} getroffen, sonst ${P(B.fw)}.`]); }
+    else if(me.fw>=0.55) good.push([1, `Fairways: ${st.fwH} von ${st.fwA} getroffen.`]); else if(me.fw<0.35) bad.push([1, `Fairways: nur ${st.fwH} von ${st.fwA} getroffen.`]);
+  }
+  if(me.gir!=null && st.girA>=3){
+    if(B.gir!=null){ const d=me.gir-B.gir; if(d>=0.1) good.push([d*12, `Greens in Regulation: ${P(me.gir)}, sonst ${P(B.gir)}.`]); else if(d<=-0.1) bad.push([-d*12, `Greens in Regulation: ${P(me.gir)}, sonst ${P(B.gir)}.`]); }
+    else if(me.gir>=0.4) good.push([1.2, `Greens in Regulation: ${st.girH} von ${st.girA}.`]); else if(me.gir<0.15) bad.push([1, `Greens in Regulation: nur ${st.girH} von ${st.girA}.`]);
+  }
+  if(me.putt!=null && st.puttH>=3){
+    const tot=`${st.putts} Putts auf ${st.puttH} Löchern`;
+    if(B.putt!=null){ const d=(me.putt-B.putt)*st.puttH; if(d<=-1.5) good.push([-d/1.5, `Putten: ${tot}, ${Math.round(-d)} weniger als sonst.`]); else if(d>=1.5) bad.push([d/1.5, `Putten: ${tot}, ${Math.round(d)} mehr als sonst.`]); }
+    else if(me.putt<=1.8) good.push([1.1, `Putten: ${tot}, im Schnitt ${dec(me.putt,1)}.`]); else if(me.putt>=2.15) bad.push([1.1, `Putten: ${tot}, im Schnitt ${dec(me.putt,1)}.`]);
+  }
+  if(st.p3>=2 && (B.p3==null || me.p3>B.p3+0.05)) bad.push([st.p3/2, `${st.p3} Dreiputts${B.p3!=null?`, sonst etwa ${Math.round(B.p3*st.puttH)}`:''}.`]);
+  else if(st.puttH>=9 && st.p3===0) good.push([0.9, 'Kein einziger Dreiputt.']);
+  if(st.pen>=2 && (B.pen==null || me.pen>B.pen+0.05)) bad.push([st.pen/2, `${st.pen} Strafschläge${st.lost?`, ${st.lost} ${st.lost===1?'Ball':'Bälle'} verloren`:''}.`]);
+  else if(me.n>=9 && st.pen===0) good.push([0.8, 'Keine Strafschläge.']);
+  if(st.scrA>=4 && me.scr>=0.4) good.push([me.scr*2, `Scrambling: ${st.scrH} von ${st.scrA} Mal trotz verpasstem Green noch Par gerettet.`]);
+  // nach Par-Typ: welcher Lochtyp lief am besten oder schlechtesten
+  const byPar=[3,4,5].map(p=>({p, n:st.byPar[p][1], vs: st.byPar[p][1] ? st.byPar[p][0]/st.byPar[p][1]-p : null})).filter(x=>x.n>=2);
+  if(byPar.length>=2){ const s=byPar.slice().sort((a,b)=>a.vs-b.vs), lo=s[0], hi=s[s.length-1];
+    if(hi.vs-lo.vs>=0.5){ if(lo.vs<=0.4) good.push([0.7, `Par ${lo.p}: im Schnitt ${fmtVs(lo.vs)} pro Loch.`]); if(hi.vs>=0.9) bad.push([0.7+(hi.vs-lo.vs)/2, `Par ${hi.p}: im Schnitt ${fmtVs(hi.vs)} pro Loch.`]); } }
+  good.sort((a,b)=>b[0]-a[0]); bad.sort((a,b)=>b[0]-a[0]);
+  // Kopfzeile: Score gegen den Schnitt
+  let head='';
+  const vs = h => h.up ? null : h.s==null ? null : h.s-h.par;
+  if(B.vsH!=null && st.played){ const d=Math.round((me.vsH-B.vsH)*st.played*10)/10, rd=Math.round(Math.abs(d));
+    head = rd<1 ? `Genau dein Schnitt${base.same?' auf diesem Platz':''}.` : d<0 ? `<b>${rd} ${rd===1?'Schlag':'Schläge'} besser</b> als dein Schnitt${base.same?' auf diesem Platz':''}.` : `<b>${rd} ${rd===1?'Schlag':'Schläge'} über</b> deinem Schnitt${base.same?' auf diesem Platz':''}.`;
+    head += ` <span class="muted">Verglichen mit ${base.list.length} früheren Runde${base.list.length>1?'n':''}${base.same?' hier':''}.</span>`; }
+  else head = `<span class="muted">Noch zu wenige frühere Runden für einen Vergleich, darum gelten Richtwerte.</span>`;
+  // Out und In
+  let split='';
+  if(r.holes.length===18){ const part=(a,b)=>{ const hs=r.holes.slice(a,b).filter(h=>h.s!=null&&!h.up); return hs.length===9 ? sum(hs.map(h=>h.s-h.par)) : null; };
+    const o=part(0,9), i=part(9,18); if(o!=null && i!=null) split=`<div class="small">Out ${fmtPar(o)} · In ${fmtPar(i)}${Math.abs(o-i)>=3?` <span class="muted">· ${o<i?'auf den zweiten neun Löchern nachgelassen':'auf den zweiten neun Löchern zugelegt'}</span>`:''}</div>`; }
+  // beste und teuerste Löcher
+  const hs=r.holes.map(h=>({n:h.n, v:vs(h), up:h.up})).filter(x=>x.v!=null || x.up);
+  const tops=hs.filter(x=>x.v!=null && x.v<=0).sort((a,b)=>a.v-b.v).slice(0,3);
+  const flops=hs.filter(x=>x.up || x.v>=2).sort((a,b)=>(b.up?9:b.v)-(a.up?9:a.v)).slice(0,3);
+  const hl = x => `Loch ${x.n} <b class="num">${x.up?'X':fmtPar(x.v)}</b>`;
+  const lostDb = sum(hs.filter(x=>x.v!=null && x.v>=2).map(x=>x.v-1));
+  // Trainingshinweis aus der grössten Schwäche
+  const w=bad[0] && bad[0][1];
+  const tip = !w ? 'Weiter so. Für die nächste Runde lohnt sich vor allem, das Niveau zu halten.'
+    : /^Putten|Dreiputt/.test(w) ? 'Training: Putten, vor allem Distanzkontrolle auf 5 bis 10 Meter, damit der erste Putt nah liegen bleibt.'
+    : /^Fairways|Strafschl/.test(w) ? 'Training: Abschläge auf der Range. Lieber ein sicherer Schläger vom Tee als ein Ball im Aus oder im Wasser.'
+    : /^Greens/.test(w) ? 'Training: Annäherungen mit den Eisen, damit du öfter auf dem Grün landest.'
+    : /^Par 3/.test(w) ? 'Training: Eisen auf feste Distanzen, wie auf den Par 3.'
+    : /^Par 5/.test(w) ? 'Training: Kurzes Spiel ab 50 Meter, damit der dritte Schlag auf dem Par 5 nah liegt.'
+    : 'Training: Kurzes Spiel rund ums Grün, damit aus Bogeys wieder Pars werden.';
+  const li = a => a.slice(0,3).map(x=>`<li>${x[1]}</li>`).join('');
+  return `<div class="card ana-card stack" style="gap:10px">
+    <div><div class="eyebrow">Kurze Analyse</div><p style="margin:4px 0 0">${head}</p>${split}</div>
+    ${good.length||bad.length?`<div class="ana-cols">
+      ${good.length?`<div><div class="ana-h good">Gut gelaufen</div><ul>${li(good)}</ul></div>`:''}
+      ${bad.length?`<div><div class="ana-h bad">Hat Schläge gekostet</div><ul>${li(bad)}</ul></div>`:''}
+    </div>`:''}
+    ${tops.length||flops.length?`<div class="small">${tops.length?`<div>Beste Löcher: ${tops.map(hl).join(', ')}</div>`:''}${flops.length?`<div>Teuerste Löcher: ${flops.map(hl).join(', ')}${lostDb>=3?` <span class="muted">· ${lostDb} Schläge mehr als mit Bogeys</span>`:''}</div>`:''}</div>`:''}
+    <div class="small ana-tip">${tip}</div>
+  </div>`;
+}
 /* --- Runde im Detail --- */
 /* ---------- Rangliste nach der Runde: Sieger mit Krone, Letzter zahlt die Runde Bier ---------- */
 const CROWN='<svg class="crown" viewBox="0 0 32 24" aria-hidden="true"><path d="M3 20h26l2-14-8 6-7-10-7 10-8-6z" fill="#E0B13A" stroke="#9A7414" stroke-width="1.4" stroke-linejoin="round"/><circle cx="16" cy="3" r="2" fill="#E0B13A" stroke="#9A7414"/><circle cx="1.5" cy="5.5" r="1.6" fill="#E0B13A" stroke="#9A7414"/><circle cx="30.5" cy="5.5" r="1.6" fill="#E0B13A" stroke="#9A7414"/><rect x="3" y="20" width="26" height="3" rx="1" fill="#C8961F"/></svg>';
@@ -2474,6 +2589,8 @@ function viewResult(groupId, list){
   return `<div class="stack">
     <p class="muted" style="margin:0">${fmtDate(rs[0].date)} · ${esc(rs[0].courseName)}${rs[0].modeLabel&&rs[0].modeLabel!=='Alle 18'?' · '+esc(rs[0].modeLabel):''}</p>
     ${rankingCard(rs, true)}
+    ${rs.length===1?`<div class="row">${avatarFor(mine)}<b style="flex:1">${esc(mine.playerName||'')}</b><div class="score-big num">${rstats(mine).strokes||'–'}<small>${fmtPar(rstats(mine).vs)}${mine.ch!=null?' · '+rstats(mine).pts+' P':''}</small></div></div>`:''}
+    ${roundAnalysis(mine)}
     ${S.rounds[mine.id]?`<button class="btn primary block" data-a="openRound" data-v="${mine.id}">Scorekarte ansehen</button>`:'<p class="small muted" style="margin:0">Übungsrunde: sie wird nicht gespeichert.</p>'}
     <button class="btn block" data-a="tab" data-v="play">Zu meinen Runden</button>
   </div>`;
@@ -2485,7 +2602,7 @@ const BEST_MIN=3;
 const BEST_ONE={Siege:'Sieg', Birdies:'Birdie', Runden:'Runde', Putts:'Putt', 'Löcher':'Loch', Punkte:'Punkt', 'Schläge':'Schlag'};   // so viele Runden braucht es für Durchschnitts-Kategorien
 function bestRounds(){
   return roundList().filter(r=>r.status==='done' && !r.mem && r.profileId && S.profiles[r.profileId] && !S.profiles[r.profileId].min
-    && (!S.bestCourse || S.bestCourse==='all' || r.courseId===S.bestCourse));
+    && (!S.bestCourse || S.bestCourse==='all' || courseKey(r)===S.bestCourse));
 }
 const ratio=(a,b)=>b?a/b:null;
 const BEST_CATS=[
@@ -2523,7 +2640,7 @@ function bestCompute(cat, rounds){
   } else if(cat.kind==='player'){
     Object.entries(byP).forEach(([pid,rs])=>{ const v=cat.v(rs); if(v!=null && !isNaN(v)) rows.push({pid, v, n:rs.length}); });
   } else if(cat.kind==='flight'){
-    const groups={}; roundList().filter(r=>r.status==='done' && !r.mem && (!S.bestCourse||S.bestCourse==='all'||r.courseId===S.bestCourse)).forEach(r=>{ (groups[r.groupId] ||= []).push(r); });
+    const groups={}; roundList().filter(r=>r.status==='done' && !r.mem && (!S.bestCourse||S.bestCourse==='all'||courseKey(r)===S.bestCourse)).forEach(r=>{ (groups[r.groupId] ||= []).push(r); });
     const cnt={};
     Object.values(groups).filter(g=>g.length>1).forEach(g=>{ ranking(g, rankModeOf(g)).rs.forEach(x=>{ if(x[cat.key] && x.r.profileId && S.profiles[x.r.profileId] && !S.profiles[x.r.profileId].min) cnt[x.r.profileId]=(cnt[x.r.profileId]||0)+1; }); });
     rows=Object.entries(cnt).map(([pid,v])=>({pid, v}));
@@ -2540,7 +2657,7 @@ function bestCompute(cat, rounds){
 function viewBest(){
   const all=roundList().filter(r=>r.status==='done' && !r.mem && r.profileId && S.profiles[r.profileId] && !S.profiles[r.profileId].min);
   if(!all.length && !trainList().some(t=>t.status==='done')) return `<div class="empty"><b>Noch keine Runden</b>Sobald ihr Runden abschliesst, werden hier in verschiedenen Kategorien die Besten gekürt.</div>`;
-  const used=[...new Set(all.map(r=>r.courseId))];
+  const used=[...new Set(all.map(courseKey))];
   if(S.bestCourse && S.bestCourse!=='all' && !used.includes(S.bestCourse)) S.bestCourse='all';
   const rounds=bestRounds();
   let lastG='';
@@ -2560,7 +2677,7 @@ function viewBest(){
   }).join('');
   return `<div class="stack">
     <p class="muted" style="margin:0">Wer ist in welcher Disziplin vorne? Gezählt werden alle abgeschlossenen Runden der Profile, Gäste und Übungsrunden nicht.${sync.on?' Andere Konten erscheinen hier, wenn sie für dich freigegeben haben.':''} Tippe auf einen Rekord, um die Runde zu sehen.</p>
-    ${used.length>1?`<label class="f">Platz<select class="in" id="best-course" data-f="bestCourse"><option value="all">Alle Plätze</option>${used.map(id=>{ const r=all.find(x=>x.courseId===id); return `<option value="${id}" ${S.bestCourse===id?'selected':''}>${esc(r.courseName)}</option>`; }).join('')}</select></label>`:''}
+    ${used.length>1?`<label class="f">Platz<select class="in" id="best-course" data-f="bestCourse"><option value="all">Alle Plätze</option>${used.map(id=>`<option value="${esc(id)}" ${S.bestCourse===id?'selected':''}>${esc(courseLabel(id, all))}</option>`).join('')}</select></label>`:''}
     ${cards}
   </div>`;
 }
@@ -2580,6 +2697,7 @@ function viewRound(r){
       <div class="kpi"><div class="v">${st.puttH?st.putts:'–'}</div><div class="l">Putts</div><div class="sub">${st.puttH?dec(st.putts/st.puttH,2)+' pro Loch':''}</div></div>
       <div class="kpi"><div class="v">${st.diff==null?'–':dec(st.diff)}</div><div class="l">Score-Differential ${ht('differential')}</div><div class="sub">${r.holes.length!==9&&r.holes.length!==18?'zählt nicht fürs Handicap':st.diff==null?'Runde unvollständig':r.holes.length===9?'9-Loch-Wert':'18 Loch'}</div></div>
     </div>
+    ${r.status==='done'?roundAnalysis(r):''}
     ${scorecard(r)}
     <div class="list">
       ${[['Fairways getroffen', st.fwA?`${pct(st.fwH,st.fwA)} <span class="muted">(${st.fwH}/${st.fwA})</span>`:'–'],
@@ -2594,7 +2712,7 @@ function viewRound(r){
     ${mates.length?`<div class="section" style="margin-top:4px"><span class="eyebrow">Im Flight</span><div class="list">${mates.map(m=>{ const ms=rstats(m); return `<button class="li" data-a="openRound" data-v="${m.id}">${avatarFor(m)}<div class="main"><div class="t">${esc(m.playerName||'')}</div><div class="s">Tee ${esc(m.teeName)}${m.guest?' · Gast':''}</div></div><div class="score-big num">${ms.strokes||'–'}<small>${fmtPar(ms.vs)}${m.ch!=null?' · '+ms.pts+' P':''}</small></div></button>`; }).join('')}</div></div>`:''}
     ${r.status==='done'&&!r.mem?`<label class="f">Datum der Runde ${mates.length?'<span class="small muted">(gilt für den ganzen Flight)</span>':''}<input class="in" id="rd-date" type="date" value="${esc(r.date||'')}" data-f="rdate.${r.id}"></label>`:''}
     ${r.notes?`<div class="card"><div class="eyebrow">Notizen</div><p style="margin:4px 0 0;white-space:pre-wrap">${esc(r.notes)}</p></div>`:''}
-    ${r.adhocCourse && !S.dbCourses[r.courseId] ? `<div class="card stack" style="gap:8px"><span class="small muted">Gespielt auf einem nicht gespeicherten Platz.</span><button class="btn block" data-a="adhocSave" data-v="${r.id}">Platz unter «Plätze» speichern</button></div>`:''}
+    ${r.adhocCourse && !S.dbCourses[r.courseId] && !S.dbCourses[courseKey(r)] ? `<div class="card stack" style="gap:8px"><span class="small muted">Gespielt auf einem nicht gespeicherten Platz.</span><button class="btn block" data-a="adhocSave" data-v="${r.id}">Platz unter «Plätze» speichern</button></div>`:''}
     <button class="btn block" data-a="cmpOpen" data-v="${r.id}">Mit einer anderen Runde vergleichen</button>
     <div class="grid2">
       <button class="btn" data-a="reopen" data-v="${r.id}">Runde bearbeiten</button>
@@ -2948,7 +3066,7 @@ function viewCompare(){
   ];
   const win=(a,b,low)=> a==null||b==null||Math.abs(a-b)<1e-9 ? 0 : ((a<b)===low ? 1 : -1);
   const aWins=rows.filter(x=>win(x[1],x[2],x[4])===1).length, bWins=rows.filter(x=>win(x[1],x[2],x[4])===-1).length;
-  const sameCourse=A.courseId===B.courseId;
+  const sameCourse=courseKey(A)===courseKey(B);
   const nums=[...new Set(A.holes.map(h=>h.n).filter(n=>B.holes.some(h=>h.n===n)))].sort((x,y)=>x-y);
   const hA=n=>A.holes.find(h=>h.n===n), hB=n=>B.holes.find(h=>h.n===n);
   const val=h=>h.up?null:h.s;
@@ -3018,8 +3136,9 @@ function viewStats(){
 function viewStatsInner(all){ return `<div class="list" style="margin-bottom:12px"><button class="li" data-a="anaOpen" data-v=""><div class="main"><div class="t">Lochanalyse</div><div class="s">So hast du jedes Loch in deinen bisherigen Runden gespielt</div></div><span class="chev">›</span></button></div>` + viewStatsBody(all); }
 function viewStatsBody(all){
   if(!all.length) return `<div class="empty"><b>Noch keine Auswertung</b>Sobald du eine Runde abgeschlossen hast, siehst du hier Durchschnitt, Fairways, Greens, Putts, Trend und Handicap-Schätzung.</div>`;
-  const usedCourses = [...new Set(all.map(r=>r.courseId))];
-  let rs = S.statCourse==='all' ? all : all.filter(r=>r.courseId===S.statCourse);
+  const usedCourses = [...new Set(all.map(courseKey))];
+  if(S.statCourse!=='all' && !usedCourses.includes(S.statCourse)) S.statCourse='all';
+  let rs = S.statCourse==='all' ? all : all.filter(r=>courseKey(r)===S.statCourse);
   if(S.statRange!=='all') rs = rs.slice(0, +S.statRange);
   const ss = rs.map(r=>({r, s:rstats(r)}));
   const agg = k => sum(ss.map(x=>x.s[k]));
@@ -3035,7 +3154,7 @@ function viewStatsBody(all){
   const courseSel = usedCourses.length>1 || S.statCourse!=='all';
   return `<div class="stack">
     <div class="grid2">
-      ${courseSel?`<label class="f">Platz<select class="in" id="stat-course" data-f="statCourse"><option value="all">Alle Plätze</option>${usedCourses.map(id=>{const r=all.find(x=>x.courseId===id); return `<option value="${id}" ${S.statCourse===id?'selected':''}>${esc(r.courseName)}</option>`;}).join('')}</select></label>`:''}
+      ${courseSel?`<label class="f">Platz<select class="in" id="stat-course" data-f="statCourse"><option value="all">Alle Plätze</option>${usedCourses.map(id=>`<option value="${esc(id)}" ${S.statCourse===id?'selected':''}>${esc(courseLabel(id, all))}</option>`).join('')}</select></label>`:''}
       <label class="f">Zeitraum<select class="in" id="stat-range" data-f="statRange">${[['all','Alle Runden'],['5','Letzte 5'],['10','Letzte 10'],['20','Letzte 20']].map(([k,l])=>`<option value="${k}" ${S.statRange===k?'selected':''}>${l}</option>`).join('')}</select></label>
     </div>
     <div class="kpis num">
@@ -3238,7 +3357,7 @@ function viewCourse(c){
   const n=c.holes.length, half = n>9 ? [[0,9,'Out'],[9,n,'In']] : [[0,n,'Total']];
   const cols=[]; half.forEach(([a,b,l])=>{ for(let k=a;k<b;k++) cols.push({k}); cols.push({t:[a,b],l}); }); if(n>9) cols.push({t:[0,n],l:'Total'});
   const row = (lab, fn, tf) => `<tr><td>${lab}</td>${cols.map(c2=>c2.t?`<td class="tot">${tf(c2.t)}</td>`:`<td>${fn(c2.k)}</td>`).join('')}</tr>`;
-  const mine=myRounds().filter(r=>r.courseId===c.id && r.status==='done').length;
+  const mine=myRounds().filter(r=>courseKey(r)===c.id && r.status==='done').length;
   return `<div class="stack">
     <div class="small muted">${esc(c.place||'')} · Par ${coursePar(c)}</div>
     ${mine?`<button class="btn block" data-a="anaOpen" data-v="${c.id}">Meine Bilanz pro Loch (${mine} Runde${mine>1?'n':''}) ›</button>`:''}
@@ -3674,7 +3793,7 @@ document.addEventListener('click', e=>{
       const mine=grp.find(x=>x.profileId===S.me) || grp[0], mem=grp[0].mem;
       ls('golfsc-active', null); S.group=null; S.det={};
       S.tab='play'; try{ sessionStorage.setItem('golfsc-tab','play'); }catch(e){}
-      S.view = grp.length>1 ? {name:'result', gid:grp[0].groupId, mem, list:mem?grp.map(x=>clone(x)):null} : mem ? null : {name:'round', id:mine.id};
+      S.view = grp.length>1 || mem ? {name:'result', gid:grp[0].groupId, mem, list:mem?grp.map(x=>clone(x)):null} : {name:'round', id:mine.id};
       toast(wasEdit?'Bearbeitung beendet, Änderungen gespeichert':mem?'Übungsrunde beendet. Sie wird nicht gespeichert.':grp.length>1?'Runde für alle gespeichert':'Runde gespeichert'); render(); window.scrollTo(0,0); break; }
     case 'openRound': { const rr=S.rounds[v]; if(rr && rr.status==='active' && rr.groupId===activeId()){ S.tab='play'; S.view=null; } else S.view={name:'round', id:v, from:S.view}; S.confirm=null; render(); window.scrollTo(0,0); break; }
     case 'reopen': { const rr0=S.rounds[v]; if(!rr0) break;
