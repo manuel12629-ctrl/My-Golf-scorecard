@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'none'; connect-src 'self'; media-src blob:; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: 'self' https://wmts.geo.admin.ch; font-src 'none'; connect-src 'self' https://api3.geo.admin.ch; media-src blob:; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1D6842">
@@ -190,6 +190,7 @@ svg.chart .line{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:
 svg.chart .area{fill:var(--accent);opacity:.12}
 svg.chart .pt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
 svg.chart .pt9{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+svg.chart .pt6o{fill:none;stroke:var(--accent);stroke-width:1.6}
 svg.chart .bpos{fill:var(--bogey)}
 svg.chart .bneg{fill:var(--birdie)}
 
@@ -283,6 +284,42 @@ details summary{cursor:pointer}
 .ana-v{text-align:right;line-height:1.05;min-width:52px}
 .ana-v b{font-family:var(--display);font-size:24px;display:block}
 .ana-v small{font-size:12px;font-weight:700}
+.gps-card{margin:10px 0}
+.gm-wrap{position:relative}
+.gm.hm{cursor:grab}
+.gm-svg{position:absolute;left:0;top:0;overflow:visible}
+.shot-l{stroke:#FFFFFF;stroke-width:3;stroke-dasharray:2 5;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}
+.hz-l{stroke-width:5;stroke-linecap:round;opacity:.85} .hz-l.bunker{stroke:#E8D39A} .hz-l.water{stroke:#3FA2F7} .hz-l.out{stroke:#FFFFFF;stroke-dasharray:6 4}
+.gm-hz{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5);color:#1b1b1b}
+.gm-hz.bunker{background:#E8D39A} .gm-hz.water{background:#3FA2F7;color:#fff} .gm-hz.out{background:#fff}
+.gm-hz.end{width:10px;height:10px} .gm-hz.pend{outline:3px solid #E0B13A}
+.gm-hz.inl,.gm-shot.inl{position:static;transform:none;flex:0 0 auto}
+.gm-shot{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#fff;color:#111;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.gm-shot.end{width:12px;height:12px;background:#E0B13A}
+.gm-lbl{position:absolute;transform:translate(-50%,-50%);background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.meas{border-top:1px solid var(--line);padding-top:8px}
+.meas-d{font-size:22px;font-weight:800;color:var(--accent)}
+.meas-clubs{gap:5px} .meas-clubs .chip{min-height:34px;padding:4px 9px;font-size:13px}
+.hz-list{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.hz-row{display:flex;align-items:center;gap:8px;font-size:14px}
+.meas-bag{background:var(--accent-soft);border-color:transparent}
+.gm{position:relative;height:min(62vh,520px);overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#5d6b4f;touch-action:none;user-select:none;cursor:crosshair}
+.gm-tiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;pointer-events:none}
+.gm-marks{position:absolute;inset:0;pointer-events:none}
+.gm-pt{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.gm-pt.f{background:#2D5A88} .gm-pt.m{background:#C0392B} .gm-pt.b{background:#6B4FA0} .gm-pt.sel{outline:3px solid #E0B13A}
+.gm-pt.other{width:20px;height:20px;font-size:10px;background:rgba(0,0,0,.55)}
+.gm-me{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#2F80ED;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,128,237,.25)}
+.gm-ctrl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.gm-ctrl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:20px;font-weight:700}
+.gm-attr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#fff;text-shadow:0 0 3px #000}
+.gps-off,.gps-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gps-nums{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;text-align:center;align-items:end}
+.gps-nums span{display:block;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.gps-nums b{font-size:26px;font-family:var(--display)} .gps-nums .mid b{font-size:44px;color:var(--accent)}
+.gps-nums.far b{color:var(--muted)}
+.gps-set{display:flex;flex-direction:column;gap:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .bp-svg{width:100%;height:auto;display:block}
 .bp-chips{display:flex;flex-wrap:wrap;gap:6px}
 .bp-weight{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
@@ -602,7 +639,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.35', APP_DATE = '17.12.2026';
+const APP_VERSION = '3.38', APP_DATE = '17.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -629,7 +666,7 @@ const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* ---------- Speicher: localStorage dieses Browsers + Sicherung in der Datei ----------
    Dauerhaft im Browser: Runden, eigene Plätze, eigene Lochbilder, Profil (HCP-Index, Herren/Damen).
    Nur im Arbeitsspeicher: Gastrunden, Eingaben in Formularen, Filter, aktuelle Ansicht.
-   Netzwerk: keines. Die Content-Security-Policy im Kopf sperrt jede Verbindung. */
+   Netzwerk: keines. Die Content-Security-Policy im Kopf sperrt jede Verbindung, ausser zu swisstopo (Luftbild und Ortssuche beim Setzen der Greens). */
 const KEY = 'golfsc-data';
 const SHELL = '<header class="top"><div class="in" id="hdr"></div></header>\n<main class="wrap" id="app"></main>\n<nav class="tabs" aria-label="Hauptnavigation"><div class="in" id="tabs"></div></nav>\n<div id="toast" class="toast" hidden></div>\n';
 const clone = o => JSON.parse(JSON.stringify(o||{}));
@@ -754,7 +791,7 @@ const store = {
   wipeData(){ const keep={profile:this.data.profile}; this.data={...DATA0(), ...keep}; this.emit(); this.flush(); },
   emit(){
     S.rounds={}; Object.entries(this.data.rounds||{}).forEach(([id,r])=>{ if(id!=='undefined') S.rounds[id]={...clone(r), id}; });
-    S.dbCourses={}; Object.entries(this.data.courses||{}).forEach(([id,c])=>{ S.dbCourses[id]={...clone(c), id}; }); S.holeImgs=clone(this.data.holeimgs);
+    S.dbCourses={}; S.greens={}; Object.entries(this.data.courses||{}).forEach(([id,c])=>{ if(/^gps-/.test(id)){ if(c && c.kind==='green') S.greens[id]={...clone(c), id}; return; } S.dbCourses[id]={...clone(c), id}; }); S.holeImgs=clone(this.data.holeimgs);
     S.profiles={}; Object.entries(this.data.profiles||{}).forEach(([id,p])=>{ S.profiles[id]={...clone(p), id}; });
     if(this.data.profile) S.profile={...S.profile, ...this.data.profile};
   },
@@ -954,7 +991,7 @@ function privacyCard(){
   const cf = S.confirm==='wipe';
   return `<div class="card stack"><h3>Datenschutz</h3>
     <ul class="info-list small">
-      <li>Die App verbindet sich nur mit ihrer eigenen Adresse. Eine Content-Security-Policy sperrt alle anderen Seiten und Dienste.</li>
+      <li>Die App verbindet sich nur mit ihrer eigenen Adresse. Einzige Ausnahme ist swisstopo, der Kartendienst des Bundes: Beim Setzen der Greens auf dem Luftbild lädt die App Kartenbilder von wmts.geo.admin.ch, und die Ortssuche fragt api3.geo.admin.ch. Dein Standort wird dabei nicht übermittelt. Eine Content-Security-Policy sperrt alle anderen Seiten und Dienste.</li>
       <li>Auf diesem Gerät (localStorage): Runden, Profile, eigene Plätze.${storageKB()!=null?` Belegt: ${storageKB()} KB.`:''}</li>
       <li>Online-Sicherung: Runden, Profile und eigene Plätze liegen zusätzlich in deinem Netlify-Konto (Netlify Blobs). Jedes Konto hat ein eigenes Passwort, gespeichert nur als verschlüsselter Hash. Andere sehen deine Runden nur mit deiner Freigabe, der Admin sieht alle. Gäste werden nicht online gespeichert.</li>
       <li>Nur im Arbeitsspeicher: Übungsrunden, Formulareingaben, Filter. Die Anmeldung nur, wenn «Auf diesem Gerät angemeldet bleiben» aus ist. Das Passwort selbst wird nie gespeichert.</li>
@@ -1374,6 +1411,7 @@ function clubFields(c, v){
   const isP=isPutter(c);
   return `${c.loft?`<div class="small muted">Loft typisch ${esc(c.loft)}</div>`:''}
     ${c.desc?`<p class="small" style="margin:0">${esc(c.desc)}</p>`:''}
+    ${!isP && measStats(v) ? (m=>`<div class="card small meas-bag"><b>Mit GPS gemessen:</b> Ø ${m.avg} m aus ${m.n} Schl${m.n===1?'ag':'ägen'}, meist ${m.lo}–${m.hi} m. <span class="muted">Gemessen wird die ganze Länge, also mit Rollen.</span> <button class="btn small" data-a="measTake" data-v="${esc(c.id)}" style="margin-top:6px">Als Distanz übernehmen</button></div>`)(measStats(v)) : ''}
     ${isP?'':`<div class="eyebrow" style="margin-bottom:-4px">Distanz in Metern ${ht('carry')}</div><div class="grid2">
       <label class="f">Von<input class="in num" type="number" inputmode="numeric" min="0" max="350" id="cl-carry-${c.id}" data-f="bag.${c.id}.carry" value="${esc(v.carry??'')}" placeholder="Meter"></label>
       <label class="f">bis<input class="in num" type="number" inputmode="numeric" min="0" max="350" id="cl-dmax-${c.id}" data-f="bag.${c.id}.dmax" value="${esc(v.dmax??'')}" placeholder="Meter"></label>
@@ -1649,6 +1687,10 @@ const HELP_FUNCS=[
   ['Analyse nach der Runde', 'Nach dem Abschliessen zeigt die App eine kurze Analyse: wie die Runde im Vergleich zu deinen früheren Runden lief (auf demselben Platz, sobald es dort zwei gibt), was gut lief, was Schläge gekostet hat, die besten und teuersten Löcher und einen Hinweis fürs Training. Du findest sie auch später in jeder Runde unter den Kennzahlen.'],
   ['Runde nachträglich ändern', 'Öffne eine abgeschlossene Runde und tippe auf «Platz, Datum und Handicap ändern». Dort wählst du einen gespeicherten Platz oder trägst einen anderen Namen ein, dazu Abschlag, Datum, HCP-Index, Course Rating und Slope. Platz und Datum gelten für den ganzen Flight. Die Spielvorgabe wird neu berechnet.'],
   ['Darstellung', 'Mit dem Sonnen-Knopf oben wechselst du zwischen Standard (wie das Handy), Hell für die Sonne und Dunkel. Die Wahl gilt für dieses Gerät und steht auch unter «Sicherung und Daten».'],
+  ['GPS-Distanz zum Green', 'Während der Runde steht unter dem Lochkopf die GPS-Distanz bis Anfang, Mitte und Ende des Greens. Dafür braucht jedes Loch einmal seine Green-Punkte. Du setzt sie entweder vor Ort (beim Green stehen und Anfang, Mitte oder Ende antippen) oder zu Hause auf dem Luftbild von swisstopo: unter «Plätze» beim Platz auf «Greens für die GPS-Distanz setzen», oder während der Runde über «Auf dem Luftbild setzen». Die Punkte werden online gesichert und gelten für alle Spieler.'],
+  ['Hindernisse', 'Auf dem Luftbild wählst du «Hindernisse», dann Bunker, Wasser oder Aus. Tippe auf den Anfang und das Ende. Während der Runde zeigt die GPS-Karte, wie weit es bis zum Hindernis ist und wie weit bis drüber. Angezeigt werden nur Hindernisse zwischen dir und dem Green.'],
+  ['Schlaglänge messen', 'In der GPS-Karte auf «Schlag messen» tippen, wenn du beim Ball stehst, den Schläger wählen und beim nächsten Ball «Ball hier» tippen. «Weiter» misst gleich den nächsten Schlag. Die Längen landen in der Runde und beim Schläger im Bag. Dort kannst du sie als Distanz übernehmen. GPS misst die ganze Länge mit Rollen.'],
+  ['Lochkarte', 'In jeder Runde unter den Kennzahlen: das Luftbild jedes Lochs mit Green, Hindernissen und deinen gemessenen Schlägen samt Länge und Schläger. Während der Runde öffnest du sie in der GPS-Karte.'],
   ['Statistik', 'Durchschnitt, Trend, Fairways, Greens, Putts, Score-Verteilung und eine Handicap-Schätzung. Oben kannst du nach Platz und Zeitraum filtern. Runden auf nicht gespeicherten Plätzen mit gleichem Namen zählen als ein Platz.'],
   ['Lochanalyse', 'Zeigt für jeden Platz und jedes Loch, wie du es bisher gespielt hast: Durchschnitt, beste und schlechteste Ergebnisse, Fairways, Greens, Putts und jede einzelne Runde. Während einer Runde erscheint unter dem Loch deine Bilanz, falls du es schon einmal gespielt hast.'],
   ['Runden vergleichen', 'Zwei Runden nebeneinander, auch von anderen Spielern. Die Tabelle markiert den besseren Wert grün, darunter folgt der Vergleich Loch für Loch.'],
@@ -2209,6 +2251,8 @@ function render(){
   else if(v && v.name==='bagRestore'){ title='Bag wiederherstellen'; back='Zurück'; html=viewBagRestore(); }
   else if(v && v.name==='best'){ title='Bestenliste'; back='Zurück'; html=viewBest(); }
   else if(v && v.name==='finish'){ title=(S.group||[]).some(r=>r.editing)?'Abschliessen und speichern':'Runde abschliessen'; back='Zurück'; html=viewFinish(); }
+  else if(v && v.name==='holeMap'){ title='Lochkarte'; back='Zurück'; html=viewHoleMap(v); }
+  else if(v && v.name==='greenMap'){ const c=courseById(v.course); title='Greens setzen'; back='Zurück'; html=viewGreenMap(v); }
   else if(v && v.name==='data'){ title='Sicherung und Daten'; back='Zurück'; html=viewData(); }
   else if(S.tab==='home'){ title='Golf Scorecard'; html=viewHome(); }
   else if(S.tab==='play'){ const g=curGroup(); if(g){ title=esc(g[0].courseName); html = editBar(g) + (g.length>1 ? viewFlight(g) : viewHole(g[0])); } else { title='Spielen'; html=viewPlayHub(); } }
@@ -2222,6 +2266,9 @@ function render(){
   $('#app').innerHTML = (who?'':asBar()) + html + `<p class="ver">Golf Scorecard · Version ${APP_VERSION} vom ${APP_DATE}</p>`;
   window.scrollTo(0, y);   // Seite bleibt, wo sie war
   startHero();
+  if(GPS.watch!=null && !document.getElementById('gps-box') && !(document.getElementById('gm') && S.view && S.view.name==='greenMap')) gpsStop(true);
+  gmInit();
+  if(document.getElementById('gps-box') && !GPS.on) gpsCard.tried=false;
   const strip = document.querySelector('.strip'), cur = strip && strip.querySelector('[aria-current="true"]');
   if(cur) strip.scrollLeft = cur.offsetLeft - strip.clientWidth/2 + cur.offsetWidth/2;   // nur seitlich, nie hoch
   if(v && v.name==='help') filterGlossary();
@@ -2384,6 +2431,279 @@ function roundWarn(r){
   return r.mem ? '<div class="warnbar" style="background:var(--muted)">Übungsrunde: wird nicht gespeichert</div>'
     : store.err ? '<div class="warnbar">Achtung: Dieser Browser speichert nicht. Runde nicht schliessen.</div>' : '';
 }
+
+/* ---------- GPS-Distanz zum Green ----------
+   Pro Platz und Loch drei Punkte: Anfang (f), Mitte (m) und Ende (b) des Greens, gespeichert als eigener Eintrag
+   «gps-<Platz>-<Loch>» bei den Plätzen. So wird er wie die Plätze online gesichert und gilt für alle Spieler.
+   Die Position kommt vom Handy (Geolocation), es wird nichts an andere Dienste geschickt. */
+const GPS={on:false, watch:null, pos:null, err:null, edit:false};
+const gpsId = (cid, n) => 'gps-'+String(cid).replace(/[^A-Za-z0-9_-]/g,'').slice(0,50)+'-'+n;
+const greenOf = (cid, n) => (S.greens||{})[gpsId(cid, n)] || null;
+function geoDist(a, b){
+  if(!a || !b) return null;
+  const R=6371000, rad=x=>x*Math.PI/180, dLa=rad(b[0]-a[0]), dLo=rad(b[1]-a[1]);
+  const q=Math.sin(dLa/2)**2 + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(q));
+}
+function greenPts(g){
+  if(!g) return {};
+  const f=g.f||null, b=g.b||null, m=g.m || (f&&b ? [(f[0]+b[0])/2, (f[1]+b[1])/2] : null);
+  return {f, m, b};
+}
+function gpsStart(){
+  if(!('geolocation' in navigator)){ GPS.err='Dieses Gerät oder dieser Browser kann den Standort nicht liefern.'; gpsPaint(); return; }
+  GPS.on=true; GPS.err=null; ls('golfsc-gps', 1);
+  if(GPS.watch==null) GPS.watch=navigator.geolocation.watchPosition(p=>{
+      GPS.pos={lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, t:Date.now()}; GPS.err=null; gpsPaint(); },
+    e=>{ GPS.err = e.code===1 ? 'Der Standort ist für diese Seite gesperrt. Erlaube ihn in den Einstellungen des Browsers.' : 'Kein GPS-Signal. Unter freiem Himmel klappt es meist nach ein paar Sekunden.'; gpsPaint(); },
+    {enableHighAccuracy:true, maximumAge:2000, timeout:20000});
+  gpsPaint();
+}
+function gpsStop(keep){
+  if(GPS.watch!=null){ try{ navigator.geolocation.clearWatch(GPS.watch); }catch(e){} }
+  GPS.watch=null; GPS.on=false; GPS.pos=null; if(!keep) ls('golfsc-gps', null);
+}
+function gpsSet(cid, n, k){
+  if(!GPS.pos){ toast('Noch kein GPS-Signal.'); return; }
+  if(GPS.pos.acc>20){ toast(`GPS noch ungenau (± ${Math.round(GPS.pos.acc)} m). Warte ein paar Sekunden.`); return; }
+  const id=gpsId(cid, n), cur=greenOf(cid, n)||{kind:'green', course:cid, n};
+  const doc={...cur, kind:'green', course:cid, n, [k]:[+GPS.pos.lat.toFixed(6), +GPS.pos.lon.toFixed(6)], _t:Date.now()}; delete doc.id;
+  S.greens ||= {}; S.greens[id]={...doc, id}; GPS.edit=cid+'#'+n;
+  store.save('courses/'+id, doc, 0);
+  toast({f:'Anfang',m:'Mitte',b:'Ende'}[k]+' des Greens gespeichert'); gpsPaint();
+}
+function gpsClear(cid, n){
+  const id=gpsId(cid, n); if(S.greens) delete S.greens[id]; store.save('courses/'+id, null, 0); GPS.edit=false; toast('Green-Punkte gelöscht'); gpsPaint();
+}
+
+/* Schlag messen: beim Ball «Start» tippen, beim nächsten Ball «Ball liegt hier». Gespeichert in der Runde (r.shots)
+   und, wenn es deine Runde ist, beim Schläger im Bag (clubs[id].meas). GPS misst die ganze Länge, also mit Rollen. */
+GPS.meas = ls('golfsc-meas') || null;
+function measStart(rid, n){
+  if(!GPS.pos){ toast('Noch kein GPS-Signal.'); return; }
+  if(GPS.pos.acc>20){ toast(`GPS noch ungenau (± ${Math.round(GPS.pos.acc)} m). Warte ein paar Sekunden.`); return; }
+  GPS.meas={rid, n, a:[+GPS.pos.lat.toFixed(6), +GPS.pos.lon.toFixed(6)], club:(GPS.meas&&GPS.meas.club)||null, t:Date.now()}; ls('golfsc-meas', GPS.meas); gpsPaint();
+}
+function measSave(next){
+  const m=GPS.meas; if(!m || !GPS.pos){ toast('Noch kein GPS-Signal.'); return; }
+  const b=[+GPS.pos.lat.toFixed(6), +GPS.pos.lon.toFixed(6)], d=Math.round(geoDist(m.a, b));
+  if(d<3){ toast('Du stehst noch beim Start.'); return; }
+  let r=(S.group||[]).find(x=>x.id===m.rid) || S.rounds[m.rid];
+  if(r){ r.shots=[...(r.shots||[]), {n:m.n, club:m.club||null, a:m.a, b, d, t:Date.now()}]; saveRound(r); }
+  if(m.club && r && r.profileId===S.me && !r.mem){ const club=m.club; bagEdit(bag=>{ const c=bag.clubs[club] ||= {}; c.meas=[...(c.meas||[]), {d, t:Date.now()}].slice(-30); }); }
+  toast(`${d} m${m.club?' mit '+clubName(m.club):''} gespeichert`);
+  if(next){ GPS.meas={...m, a:b, club:null, t:Date.now()}; } else GPS.meas=null;
+  ls('golfsc-meas', GPS.meas); gpsPaint();
+}
+function measStats(v){ const a=((v&&v.meas)||[]).map(x=>x.d).sort((x,y)=>x-y); if(!a.length) return null;
+  const q=f=>a[Math.min(a.length-1, Math.max(0, Math.round(f*(a.length-1))))];
+  return {n:a.length, avg:Math.round(sum(a)/a.length), lo:a.length>=4?q(0.25):a[0], hi:a.length>=4?q(0.75):a[a.length-1]}; }
+function measTake(id){ const v=myBag().clubs[id], m=measStats(v); if(!m) return; bagEdit(bag=>{ const c=bag.clubs[id] ||= {}; c.carry=m.lo; c.dmax=m.hi; c.in=true; }, 0); toast(`Distanz ${m.lo}–${m.hi} m übernommen`); render(); }
+function measClubs(){ const bag=myBag(), inBag=allClubs(bag).filter(c=>bag.clubs[c.id]&&bag.clubs[c.id].in&&!isPutter(c)); return inBag.length?inBag:CLUBS.filter(c=>!isPutter(c)); }
+function measBox(cid, n, rid){
+  const m=GPS.meas, me=GPS.pos?[GPS.pos.lat,GPS.pos.lon]:null;
+  if(!m || m.rid!==rid) return `<button class="btn small" data-a="measStart" data-r="${esc(rid||'')}" data-n="${n}" ${GPS.pos&&rid?'':'disabled'}>Schlag messen: Start beim Ball</button>`;
+  const d = me ? Math.round(geoDist(m.a, me)) : null;
+  return `<div class="meas stack" style="gap:6px">
+    <div class="row"><b style="flex:1">Schlag messen${m.n!==n?` (Start auf Loch ${m.n})`:''}</b><span class="num meas-d">${d??'–'} m</span></div>
+    <div class="chips meas-clubs">${measClubs().map(c=>`<button class="chip" data-a="measClub" data-v="${esc(c.id)}" aria-pressed="${m.club===c.id}">${esc(c.name.replace(/^Eisen /,'E').replace(/^Holz /,'H').replace(/^Hybrid /,'Hy').replace(/ Wedge$/,'W'))}</button>`).join('')}</div>
+    <div class="grid3"><button class="btn small primary" data-a="measSave" data-v="next">Ball hier, weiter</button><button class="btn small" data-a="measSave" data-v="end">Ball hier, fertig</button><button class="btn small ghost" data-a="measCancel">Abbrechen</button></div>
+  </div>`;
+}
+function hzBox(cid, n){
+  const g=greenOf(cid, n), hz=(g&&g.hz)||[]; if(!hz.length || !GPS.pos) return '';
+  const me=[GPS.pos.lat,GPS.pos.lon], G=greenPts(g), toG=G.m?geoDist(me,G.m):null;
+  const rows=hz.map(x=>({x, a:geoDist(me,x.a), b:x.b?geoDist(me,x.b):null}))
+    .filter(o=>toG==null || !G.m || geoDist(o.x.b||o.x.a, G.m) < toG+15)
+    .filter(o=>(o.b??o.a)>5).sort((p,q)=>p.a-q.a);
+  if(!rows.length) return '';
+  return `<div class="hz-list">${rows.map(o=>`<div class="hz-row"><span class="gm-hz ${o.x.t} inl"></span><span style="flex:1">${hzName(o.x.t)}</span><span class="num">${Math.round(o.a)}${o.b!=null?` <span class="muted">· drüber</span> <b>${Math.round(o.b)}</b>`:''} m</span></div>`).join('')}</div>`;
+}
+function gpsInner(cid, n, rid){
+  const g=greenOf(cid, n), P=greenPts(g), any=P.f||P.m||P.b;
+  if(!GPS.on) return `<div class="gps-off"><div><b>GPS-Distanz zum Green</b><div class="small muted">${any?'Für dieses Loch ist das Green gesetzt.':`Green noch nicht gesetzt. <button class="btn ghost small" style="min-height:0;padding:0" data-a="gmOpen" data-c="${esc(cid)}" data-n="${n}">Auf dem Luftbild setzen</button>`}</div></div><button class="btn small" data-a="gpsOn">Einschalten</button></div>`;
+  const me = GPS.pos ? [GPS.pos.lat, GPS.pos.lon] : null;
+  const d = k => me && P[k] ? Math.round(geoDist(me, P[k])) : null;
+  const far = d('m')!=null && d('m')>1500;
+  const head = GPS.err ? `<p class="small" style="margin:0;color:var(--birdie)">${esc(GPS.err)}</p>`
+    : !GPS.pos ? '<p class="small muted" style="margin:0">Suche GPS-Signal …</p>'
+    : `<p class="small muted" style="margin:0">Genauigkeit ± ${Math.round(GPS.pos.acc)} m</p>`;
+  const nums = any ? `<div class="gps-nums num ${far?'far':''}">
+      <div><span>Anfang</span><b>${d('f')??'–'}</b></div>
+      <div class="mid"><span>Mitte</span><b>${d('m')??'–'}</b></div>
+      <div><span>Ende</span><b>${d('b')??'–'}</b></div></div>
+      ${far?`<p class="small muted" style="margin:0">Du bist ${dec(d('m')/1000,1)} km von diesem Green entfernt.</p>`:''}` : '';
+  const setBtns = `<div class="gps-set"><span class="small">Stell dich auf den Punkt und tippe:</span><div class="grid3">${[['f','Anfang'],['m','Mitte'],['b','Ende']].map(([k,l])=>`<button class="btn small ${g&&g[k]?'':'primary'}" data-a="gpsSet" data-v="${k}" data-c="${esc(cid)}" data-n="${n}" ${GPS.pos?'':'disabled'}>${g&&g[k]?'✓ ':''}${l}</button>`).join('')}</div>
+      ${any?`<button class="btn ghost small" data-a="gpsClear" data-c="${esc(cid)}" data-n="${n}">Punkte dieses Lochs löschen</button>`:''}</div>`;
+  return `<div class="gps-top"><b>GPS-Distanz zum Green</b><button class="btn ghost small" data-a="gpsOff">Aus</button></div>
+    ${head}
+    ${any ? nums : '<p class="small" style="margin:0">Das Green dieses Lochs ist noch nicht gesetzt. Wenn du beim Green stehst, tippe auf Anfang, Mitte und Ende. Eines genügt, mit allen dreien siehst du auch die Tiefe des Greens.</p>'}
+    ${!any || GPS.edit===cid+'#'+n ? setBtns : `<button class="btn ghost small" data-a="gpsEdit">Green-Punkte anpassen</button>`}
+    ${hzBox(cid, n)}
+    ${measBox(cid, n, rid)}
+    <div class="grid2"><button class="btn ghost small" data-a="gmOpen" data-c="${esc(cid)}" data-n="${n}">Green und Hindernisse setzen</button>${rid?`<button class="btn ghost small" data-a="hmOpen" data-v="${esc(rid)}" data-n="${n}">Lochkarte</button>`:''}</div>`;
+}
+
+/* ---------- Greens auf dem Luftbild setzen (SWISSIMAGE von swisstopo, Web-Mercator-Kacheln) ----------
+   Ziehen verschiebt, + und − oder zwei Finger zoomen, Antippen setzt den gewählten Punkt des gewählten Lochs. */
+const GM_TILE = (z,x,y) => `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/${z}/${x}/${y}.jpeg`;
+const GM_MAX=19, GM_MIN=7;
+const GM_HOME={moossee18:[47.0215,7.4815], moossee9:[47.0215,7.4815], wylihofgb:[47.2105,7.6045], wylihofrg:[47.2105,7.6045], wylihofbr:[47.2105,7.6045]};
+const GM={z:17, cx:0, cy:0, imgs:{}, ptr:{}, moved:0, pinch:null};
+const gmW = z => 256*Math.pow(2,z);
+const ll2px = (lat, lon, z) => { const W=gmW(z), s=Math.sin(lat*Math.PI/180); return [(lon+180)/360*W, (0.5 - Math.log((1+s)/(1-s))/(4*Math.PI))*W]; };
+const px2ll = (x, y, z) => { const W=gmW(z), lon=x/W*360-180, n=Math.PI-2*Math.PI*y/W; return [180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))), lon]; };
+function gmCenterFor(cid){
+  const pts=Object.values(S.greens||{}).filter(g=>g.course===cid).map(g=>greenPts(g).m||greenPts(g).f||greenPts(g).b).filter(Boolean);
+  if(pts.length) return [sum(pts.map(p=>p[0]))/pts.length, sum(pts.map(p=>p[1]))/pts.length];
+  return GM_HOME[cid] || (GPS.pos ? [GPS.pos.lat, GPS.pos.lon] : [46.95, 7.45]);
+}
+
+function clubName(id){ const c=allClubs(myBag()).find(x=>x.id===id) || CLUBS.find(x=>x.id===id); return c ? c.name : id; }
+function viewHoleMap(v){
+  const r=S.rounds[v.rid]; if(!r) return '<div class="empty"><b>Runde nicht gefunden</b></div>';
+  const n=v.n, h=r.holes.find(x=>x.n===n)||r.holes[0], shots=(r.shots||[]).filter(x=>x.n===n), g=greenOf(v.course, n);
+  return `<div class="stack" style="gap:10px">
+    <p class="muted" style="margin:0">${fmtDate(r.date)} · ${esc(r.courseName)} · ${esc(r.playerName||'')}</p>
+    <div class="strip gm-strip" role="tablist" aria-label="Löcher">${r.holes.map(x=>{ const k=(r.shots||[]).filter(s=>s.n===x.n).length; return `<button data-a="hmHole" data-v="${x.n}" aria-current="${x.n===n}"><span class="n">${x.n}</span><span class="v">${k?k+'×':x.s??'·'}</span></button>`; }).join('')}</div>
+    <div class="row"><b style="flex:1">Loch ${n} · Par ${h.par}</b><span class="score-big num">${h.up?'X':h.s??'–'}<small>${h.s!=null?fmtPar(h.s-h.par):''}${h.p!=null?' · '+h.p+' Putts':''}</small></span></div>
+    <div class="gm-wrap"><div class="gm hm" id="gm" data-c="${esc(v.course)}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
+      <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button></div><div class="gm-attr">© swisstopo</div></div>
+    ${shots.length?`<div class="list">${shots.map((x,i)=>`<div class="li"><span class="gm-shot inl">${i+1}</span><div class="main"><div class="t">${Math.round(x.d)} m${x.club?' · '+esc(clubName(x.club)):''}</div></div>${r.status==='done'?`<button class="btn ghost small" data-a="shotDel" data-r="${r.id}" data-v="${(r.shots||[]).indexOf(x)}">Löschen</button>`:''}</div>`).join('')}</div>`
+      :`<p class="small muted" style="margin:0">Auf diesem Loch wurden keine Schläge gemessen. Während der Runde misst du sie in der GPS-Karte mit «Schlag messen».</p>`}
+    ${!g?`<p class="small muted" style="margin:0">Das Green dieses Lochs ist noch nicht gesetzt.</p>`:''}
+  </div>`;
+}
+function viewGreenMap(v){
+  const c=courseById(v.course), n=c?c.holes.length:18, hole=Math.min(n, Math.max(1, v.n||1)), k=v.k||'m';
+  const g=greenOf(v.course, hole);
+  const cnt=Array.from({length:n},(_,i)=>greenOf(v.course,i+1)).filter(x=>x&&(x.f||x.m||x.b)).length;
+  return `<div class="stack" style="gap:10px">
+    <p class="small muted" style="margin:0">Wähle Loch und Punkt, dann tippe auf dem Luftbild auf die Stelle. Ziehen verschiebt das Bild, mit + und − oder zwei Fingern zoomst du. ${cnt} von ${n} Greens gesetzt.</p>
+    <div class="strip gm-strip" role="tablist" aria-label="Löcher">${Array.from({length:n},(_,i)=>{ const x=greenOf(v.course,i+1), ok=x&&(x.f||x.m||x.b); return `<button data-a="gmHole" data-v="${i+1}" aria-current="${i+1===hole}"><span class="n">${i+1}</span><span class="v">${ok?'✓':'·'}</span></button>`; }).join('')}</div>
+    <div class="seg">${[['green','Green'],['hz','Hindernisse']].map(([kk,l])=>`<button data-a="gmMode" data-v="${kk}" aria-pressed="${(v.mode||'green')===kk}">${l}</button>`).join('')}</div>
+    ${v.mode==='hz' ? `<div class="seg">${HZ_TYPES.map(([kk,l])=>`<button data-a="gmHzT" data-v="${kk}" aria-pressed="${(v.hzT||'bunker')===kk}">${l}</button>`).join('')}</div>
+      <p class="small" style="margin:0">${v.hzA?'Jetzt auf das <b>Ende</b> tippen, also die Stelle, die du überspielen musst.':'Tippe auf den <b>Anfang</b> des Hindernisses (vom Abschlag aus gesehen), dann auf das Ende.'}</p>`
+    : `<div class="seg">${[['f','Anfang'],['m','Mitte'],['b','Ende']].map(([kk,l])=>`<button data-a="gmPt" data-v="${kk}" aria-pressed="${k===kk}">${g&&g[kk]?'✓ ':''}${l}</button>`).join('')}</div>`}
+    <div class="gm-wrap">
+      <div class="gm" id="gm" data-c="${esc(v.course)}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
+      <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button><button data-a="gmMe" aria-label="Zu meinem Standort">◎</button></div>
+      <div class="gm-attr">© swisstopo</div>
+    </div>
+    <div class="row" style="gap:8px"><input class="in" id="gm-q" placeholder="Ort suchen, z. B. Golf Moossee" style="flex:1"><button class="btn" data-a="gmSearch">Suchen</button></div>
+    <div id="gm-res"></div>
+    ${v.mode==='hz' && g && (g.hz||[]).length ? `<div class="list">${g.hz.map((x,i)=>`<div class="li"><span class="gm-hz ${x.t} inl">${i+1}</span><div class="main"><div class="t">${hzName(x.t)}</div><div class="s">${x.b?Math.round(geoDist(x.a,x.b))+' m lang':''}</div></div><button class="btn ghost small" data-a="gmHzDel" data-v="${i}">Löschen</button></div>`).join('')}</div>`:''}
+    ${v.mode!=='hz' && g&&(g.f||g.m||g.b)?`<button class="btn ghost small" data-a="gmClear" style="align-self:flex-start">Green-Punkte von Loch ${hole} löschen</button>`:''}
+  </div>`;
+}
+function gmSize(){ const el=document.getElementById('gm'); return el ? [el.clientWidth, el.clientHeight] : [0,0]; }
+function gmDraw(){
+  const el=document.getElementById('gm'), tl=document.getElementById('gm-tiles'), mk=document.getElementById('gm-marks'); if(!el||!tl) return;
+  const [w,h]=gmSize(), z=GM.z, x0=GM.cx-w/2, y0=GM.cy-h/2, N=Math.pow(2,z);
+  const need={};
+  for(let tx=Math.floor(x0/256); tx<=Math.floor((x0+w)/256); tx++) for(let ty=Math.floor(y0/256); ty<=Math.floor((y0+h)/256); ty++){
+    if(ty<0||ty>=N) continue; const key=z+'/'+tx+'/'+ty; need[key]=1;
+    let im=GM.imgs[key]; if(!im){ im=document.createElement('img'); im.alt=''; im.draggable=false; im.onerror=()=>{ im.style.visibility='hidden'; }; im.src=GM_TILE(z, ((tx%N)+N)%N, ty); GM.imgs[key]=im; tl.appendChild(im); }
+    im.style.transform=`translate(${Math.round(tx*256-x0)}px,${Math.round(ty*256-y0)}px)`; }
+  Object.keys(GM.imgs).forEach(k=>{ if(!need[k]){ GM.imgs[k].remove(); delete GM.imgs[k]; } });
+  mk.innerHTML=gmOverlay(x0, y0, w, h, z);
+}
+
+const HZ_TYPES=[['bunker','Bunker'],['water','Wasser'],['out','Aus']];
+const hzName = t => (HZ_TYPES.find(x=>x[0]===t)||[0,'Hindernis'])[1];
+function gmOverlay(x0, y0, w, h, z){
+  const v=S.view||{}, cid=v.course, hole=v.n||1, out=[], svg=[];
+  const P = p => { const [px,py]=ll2px(p[0],p[1],z); return [px-x0, py-y0]; };
+  const vis = ([sx,sy]) => sx>-30 && sy>-30 && sx<w+30 && sy<h+30;
+  const hm = v.name==='holeMap', editHz = v.name==='greenMap' && v.mode==='hz';
+  Object.values(S.greens||{}).filter(g=>g.course===cid).forEach(g=>{
+    const G=greenPts(g);
+    if(g.n===hole) (g.hz||[]).forEach((x,i)=>{ const a=P(x.a), b=x.b?P(x.b):null;
+      if(b) svg.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="hz-l ${x.t}"/>`);
+      out.push(`<span class="gm-hz ${x.t}" style="left:${a[0]}px;top:${a[1]}px">${i+1}</span>`);
+      if(b) out.push(`<span class="gm-hz ${x.t} end" style="left:${b[0]}px;top:${b[1]}px"></span>`); });
+    ['f','m','b'].forEach(k=>{ const p=g[k]||(k==='m'?G.m:null); if(!p) return; if(g.n!==hole && k!=='m') return; if(hm && g.n!==hole) return;
+      const q=P(p); if(!vis(q)) return;
+      out.push(g.n===hole ? `<span class="gm-pt ${k} ${!hm&&!editHz&&(v.k||'m')===k?'sel':''}" style="left:${q[0]}px;top:${q[1]}px">${{f:'A',m:'M',b:'E'}[k]}</span>`
+        : `<span class="gm-pt other" style="left:${q[0]}px;top:${q[1]}px">${g.n}</span>`); }); });
+  if(editHz && v.hzA){ const a=P(v.hzA); out.push(`<span class="gm-hz ${v.hzT||'bunker'} pend" style="left:${a[0]}px;top:${a[1]}px">?</span>`); }
+  if(hm){ const r=S.rounds[v.rid]||((S.view.list||[])[0]); const shots=((r&&r.shots)||[]).filter(x=>x.n===hole);
+    shots.forEach((x,i)=>{ const a=P(x.a), b=P(x.b), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+      svg.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="shot-l"/>`);
+      out.push(`<span class="gm-shot" style="left:${a[0]}px;top:${a[1]}px">${i+1}</span>`);
+      out.push(`<span class="gm-lbl" style="left:${mx}px;top:${my}px">${Math.round(x.d)} m${x.club?' · '+esc(clubName(x.club)):''}</span>`);
+      if(i===shots.length-1) out.push(`<span class="gm-shot end" style="left:${b[0]}px;top:${b[1]}px"></span>`); }); }
+  if(GPS.pos && !hm){ const q=P([GPS.pos.lat,GPS.pos.lon]); out.push(`<span class="gm-me" style="left:${q[0]}px;top:${q[1]}px"></span>`); }
+  return `<svg class="gm-svg" width="${w}" height="${h}">${svg.join('')}</svg>` + out.join('');
+}
+function gmFit(pts){
+  if(!pts.length) return false; const [w,h]=gmSize(); const W=w||360, H=h||480;
+  let z=GM_MAX; for(; z>GM_MIN; z--){ const ps=pts.map(p=>ll2px(p[0],p[1],z)), xs=ps.map(p=>p[0]), ys=ps.map(p=>p[1]);
+    if(Math.max(...xs)-Math.min(...xs) < W-70 && Math.max(...ys)-Math.min(...ys) < H-70) break; }
+  const ps=pts.map(p=>ll2px(p[0],p[1],z)); GM.z=z; GM.cx=(Math.min(...ps.map(p=>p[0]))+Math.max(...ps.map(p=>p[0])))/2; GM.cy=(Math.min(...ps.map(p=>p[1]))+Math.max(...ps.map(p=>p[1])))/2;
+  return true;
+}
+function holePts(cid, n, r){
+  const g=greenOf(cid, n), G=greenPts(g), pts=[G.f,G.m,G.b].filter(Boolean);
+  ((g&&g.hz)||[]).forEach(x=>{ pts.push(x.a); if(x.b) pts.push(x.b); });
+  ((r&&r.shots)||[]).filter(x=>x.n===n).forEach(x=>{ pts.push(x.a, x.b); });
+  return pts;
+}
+function gmInit(){
+  const el=document.getElementById('gm'); if(!el || el.dataset.ready) return; el.dataset.ready='1';
+  GM.imgs={};
+  const v=S.view||{};
+  if(v.name==='holeMap'){ if(GM.fitFor!==v.rid+'#'+v.n){ GM.fitFor=v.rid+'#'+v.n; GM.course=v.course; const r=S.rounds[v.rid]||(v.list||[])[0]; const el2=document.getElementById('gm'); if(!gmFit(holePts(v.course, v.n, r))){ const [la,lo]=gmCenterFor(v.course); GM.z=16; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); } } }
+  else if(!GM.course || GM.course!==v.course){ GM.course=v.course; GM.fitFor=null; const [la,lo]=gmCenterFor(v.course); GM.z=17; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); }
+  const zoomAt=(d, sx, sy)=>{ const nz=Math.max(GM_MIN, Math.min(GM_MAX, GM.z+d)); if(nz===GM.z) return; const [w,h]=gmSize();
+    const ax=GM.cx-w/2+sx, ay=GM.cy-h/2+sy, f=Math.pow(2,nz-GM.z); GM.cx=ax*f-(sx-w/2); GM.cy=ay*f-(sy-h/2); GM.z=nz;
+    Object.values(GM.imgs).forEach(i=>i.remove()); GM.imgs={}; gmDraw(); };
+  GM.zoomAt=zoomAt;
+  el.addEventListener('pointerdown', e=>{ try{ el.setPointerCapture(e.pointerId); }catch(_){} GM.ptr[e.pointerId]={x:e.clientX,y:e.clientY}; GM.moved=0;
+    const ids=Object.keys(GM.ptr); if(ids.length===2){ const [a,b]=ids.map(i=>GM.ptr[i]); GM.pinch={d:Math.hypot(a.x-b.x,a.y-b.y), done:false}; } });
+  el.addEventListener('pointermove', e=>{ const p=GM.ptr[e.pointerId]; if(!p) return; const ids=Object.keys(GM.ptr);
+    if(ids.length===1){ const dx=e.clientX-p.x, dy=e.clientY-p.y; GM.cx-=dx; GM.cy-=dy; GM.moved+=Math.abs(dx)+Math.abs(dy); p.x=e.clientX; p.y=e.clientY; gmDraw(); }
+    else { p.x=e.clientX; p.y=e.clientY; GM.moved+=99; const [a,b]=ids.map(i=>GM.ptr[i]), d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(GM.pinch && !GM.pinch.done && (d/GM.pinch.d>1.6 || d/GM.pinch.d<0.62)){ const r=el.getBoundingClientRect(); zoomAt(d>GM.pinch.d?1:-1, (a.x+b.x)/2-r.left, (a.y+b.y)/2-r.top); GM.pinch={d, done:false}; } } });
+  const up=e=>{ const had=GM.ptr[e.pointerId]; delete GM.ptr[e.pointerId]; if(Object.keys(GM.ptr).length<2) GM.pinch=null;
+    if(had && GM.moved<8 && e.type==='pointerup'){ const r=el.getBoundingClientRect(), [w,h]=gmSize();
+      const [la,lo]=px2ll(GM.cx-w/2+(e.clientX-r.left), GM.cy-h/2+(e.clientY-r.top), GM.z); gmSetPoint(la, lo); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e=>{ e.preventDefault(); const r=el.getBoundingClientRect(); zoomAt(e.deltaY<0?1:-1, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+  gmDraw();
+}
+function gmSetPoint(lat, lon){
+  const v=S.view; if(!v || v.name!=='greenMap') return;
+  if(v.mode==='hz'){ const p=[+lat.toFixed(6), +lon.toFixed(6)];
+    if(!v.hzA){ S.view={...v, hzA:p}; toast('Anfang gesetzt, jetzt das Ende antippen'); softGm(); return; }
+    const n=v.n||1, id=gpsId(v.course, n), cur=greenOf(v.course, n)||{};
+    const doc={...cur, kind:'green', course:v.course, n, hz:[...(cur.hz||[]), {t:v.hzT||'bunker', a:v.hzA, b:p}], _t:Date.now()}; delete doc.id;
+    S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0);
+    S.view={...v, hzA:null}; toast(hzName(v.hzT||'bunker')+' gespeichert'); softGm(); return; }
+  const k=v.k||'m', n=v.n||1, id=gpsId(v.course, n), cur=greenOf(v.course, n)||{};
+  const doc={...cur, kind:'green', course:v.course, n, [k]:[+lat.toFixed(6), +lon.toFixed(6)], _t:Date.now()}; delete doc.id;
+  S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0);
+  const nextK = k==='f' ? 'm' : k==='m' ? 'b' : null;
+  toast(`Loch ${n}: ${{f:'Anfang',m:'Mitte',b:'Ende'}[k]} gesetzt`);
+  if(nextK) S.view={...v, k:nextK}; else { const c=courseById(v.course), N=c?c.holes.length:18; S.view={...v, n:Math.min(N, n+1), k:'f'}; if(n<N) gmCenterOnHole(v.course, n+1, n); }
+  softGm();
+}
+function gmCenterOnHole(cid, n, prev){ const g=greenOf(cid,n), P=greenPts(g), p=P.m||P.f||P.b; if(p){ [GM.cx,GM.cy]=ll2px(p[0],p[1],GM.z); } }
+function softGm(){ const y=window.scrollY; render(); window.scrollTo(0,y); }
+async function gmSearch(){
+  const q=(document.getElementById('gm-q')||{}).value||''; const box=document.getElementById('gm-res'); if(!q.trim()||!box) return;
+  box.innerHTML='<p class="small muted">Suche …</p>';
+  try{
+    const res=await fetch('https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&sr=4326&limit=6&searchText='+encodeURIComponent(q.trim()), {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'});
+    const j=await res.json(); const list=(j.results||[]).map(r=>r.attrs).filter(a=>a && a.lat!=null && a.lon!=null);
+    box.innerHTML = list.length ? `<div class="list">${list.map(a=>`<button class="li" data-a="gmGo" data-v="${a.lat},${a.lon}"><div class="main"><div class="t">${esc(String(a.label||'').replace(/<[^>]*>/g,''))}</div></div><span class="chev">›</span></button>`).join('')}</div>` : '<p class="small muted">Nichts gefunden.</p>';
+  }catch(e){ box.innerHTML='<p class="small" style="color:var(--birdie)">Die Suche hat nicht geklappt. Ohne Internet geht sie nicht.</p>'; }
+}
+function gpsCard(cid, n, rid){
+  if(!GPS.on && ls('golfsc-gps') && !gpsCard.tried){ gpsCard.tried=true; setTimeout(gpsStart, 0); }
+  return `<div class="card gps-card stack" id="gps-box" data-c="${esc(cid)}" data-n="${n}" data-r="${esc(rid||'')}" style="gap:8px">${gpsInner(cid, n, rid)}</div>`;
+}
+function gpsPaint(){ const el=document.getElementById('gps-box'); if(el) el.innerHTML=gpsInner(el.dataset.c, +el.dataset.n, el.dataset.r); }
 function holeHead(h, lenTxt, parEdit){
   return `<div class="hole-head">
       <div class="hole-no"><small>Loch</small>${h.n}</div>
@@ -2427,6 +2747,7 @@ function viewHole(r){
     <div class="strip" role="tablist" aria-label="Löcher">${r.holes.map((x,k)=>`<button data-a="goHole" data-v="${k}" aria-current="${k===i}"><span class="n">${x.n}</span><span class="v">${x.up?'–':x.s??'·'}</span></button>`).join('')}</div>
     <section class="hole" aria-label="Loch ${h.n}">
       ${holeHead(h, h.len||'–', !!r.adhocCourse)}
+      ${gpsCard(courseKey(r), h.n, r.id)}
       <div class="hole-body">
         ${r.ch!=null?`<div class="recv">${dots||''}<span>${rec>0?`${rec} Vorgabeschlag${rec>1?'e':''} · Netto-Par ${h.par+rec} ${ht('vorgabe')}`:rec<0?`${-rec} Schlag zurück`:'Kein Vorgabeschlag'}</span></div>`:''}
         <div>
@@ -2481,6 +2802,7 @@ function viewFlight(g){
     <div class="strip" role="tablist" aria-label="Löcher">${g[0].holes.map((x,k)=>`<button data-a="goHole" data-v="${k}" aria-current="${k===i}"><span class="n">${x.n}</span><span class="v">${k!==i && done(k)?'✓':'·'}</span></button>`).join('')}</div>
     <section class="hole" aria-label="Loch ${h0.n}">
       ${holeHead(h0, lenTxt, !!g[0].adhocCourse)}
+      ${gpsCard(courseKey(g[0]), h0.n, (g.find(x=>x.profileId===S.me)||g[0]).id)}
       ${g.map((r,p)=>playerHole(r,p,i)).join('')}
       ${holeMedia(g[0].courseId, h0.n, (g.find(r=>r.profileId===S.me)||g[0]).teeName)}
     </section>
@@ -2918,6 +3240,7 @@ function viewRound(r){
       <div class="kpi"><div class="v">${st.diff==null?'–':dec(st.diff)}</div><div class="l">Score-Differential ${ht('differential')}</div><div class="sub">${r.holes.length!==9&&r.holes.length!==18?'zählt nicht fürs Handicap':st.diff==null?'Runde unvollständig':r.holes.length===9?'9-Loch-Wert':'18 Loch'}</div></div>
     </div>
     ${r.status==='done'?roundAnalysis(r):''}
+    ${(r.shots||[]).length || r.holes.some(h=>greenOf(courseKey(r), h.n))?`<button class="btn block" data-a="hmOpen" data-v="${r.id}">Lochkarte${(r.shots||[]).length?` mit ${r.shots.length} gemessenen Schlägen`:''} ›</button>`:''}
     ${scorecard(r)}
     <div class="list">
       ${[['Fairways getroffen', st.fwA?`${pct(st.fwH,st.fwA)} <span class="muted">(${st.fwH}/${st.fwA})</span>`:'–'],
@@ -3384,7 +3707,7 @@ function viewStatsBody(all){
       <div class="kpi"><div class="v">${dec(avg(ss.filter(x=>x.r.ch!=null&&x.s.complete).map(x=>x.s.pts*(18/x.r.holes.length))))}</div><div class="l">Ø Stableford ${ht('stableford')}</div><div class="sub">auf 18 Loch gerechnet</div></div>
     </div>
 
-    <div class="section"><h3>Trend</h3><p class="small muted" style="margin:0">Schläge über Par je Runde, 9-Loch-Runden hochgerechnet auf 18 (offene Punkte).</p>${trendChart(ss)}</div>
+    <div class="section"><h3>Trend</h3><p class="small muted" style="margin:0">Schläge über Par je Runde, auf 18 Loch hochgerechnet. Offener Punkt: 9-Loch-Runde. Doppelkreis: Runde mit anderer Lochzahl, zum Beispiel 6 Loch.</p>${trendChart(ss)}</div>
 
     <div class="section"><h3>Spiel im Detail</h3>
       <div class="bars">
@@ -3463,7 +3786,7 @@ function hcpEstimate(all){
   return {value:v, n, list:last, used:k};
 }
 function trendChart(ss){
-  const pts = ss.filter(x=>x.s.complete).slice().reverse().map(x=>({v:x.s.vs*18/x.r.holes.length, nine:x.r.holes.length===9, d:x.r.date}));
+  const pts = ss.filter(x=>x.s.complete).slice().reverse().map(x=>({v:x.s.vs*18/x.r.holes.length, n:x.r.holes.length, nine:x.r.holes.length===9, d:x.r.date}));
   if(pts.length<2) return '<p class="muted small">Ab zwei abgeschlossenen Runden erscheint hier die Kurve.</p>';
   const W=520,H=200,L=34,R=10,T=12,B=26;
   let lo=Math.min(0,...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v));
@@ -3474,7 +3797,9 @@ function trendChart(ss){
   const line = pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
   const area = line + `L${x(pts.length-1)},${y(lo)}L${x(0)},${y(lo)}Z`;
   const lbl = [0, pts.length-1].map(i=>`<text x="${x(i)}" y="${H-6}" text-anchor="${i?'end':'start'}">${fmtDate(pts[i].d)}</text>`).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf Schläge über Par">${g}<path class="area" d="${area}"/><path class="line" d="${line}"/>${pts.map((p,i)=>`<circle class="${p.nine?'pt9':'pt'}" cx="${x(i)}" cy="${y(p.v)}" r="${i===pts.length-1?5.5:4}"><title>${fmtDate(p.d)}: ${fmtPar(Math.round(p.v))}</title></circle>`).join('')}${lbl}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf Schläge über Par">${g}<path class="area" d="${area}"/><path class="line" d="${line}"/>${pts.map((p,i)=>{ const r0=i===pts.length-1?5.5:4, other=p.n!==18&&p.n!==9, tip=`<title>${fmtDate(p.d)}: ${fmtPar(Math.round(p.v))}${p.n!==18?` (${p.n} Loch, hochgerechnet)`:''}</title>`;
+    return other ? `<g>${tip}<circle class="pt6o" cx="${x(i)}" cy="${y(p.v)}" r="${r0+3.5}"/><circle class="pt9" cx="${x(i)}" cy="${y(p.v)}" r="${r0-0.5}"/></g>`
+      : `<circle class="${p.nine?'pt9':'pt'}" cx="${x(i)}" cy="${y(p.v)}" r="${r0}">${tip}</circle>`; }).join('')}${lbl}</svg>`;
 }
 function holeChart(ss){
   const n = Math.max(...ss.map(x=>x.r.holes.length));
@@ -3580,6 +3905,7 @@ function viewCourse(c){
   const mine=myRounds().filter(r=>courseKey(r)===c.id && r.status==='done').length;
   return `<div class="stack">
     <div class="small muted">${esc(c.place||'')} · Par ${coursePar(c)}</div>
+    <button class="btn block" data-a="gmOpen" data-c="${esc(c.id)}" data-n="1">Greens für die GPS-Distanz setzen (${Array.from({length:c.holes.length},(_,i)=>greenOf(c.id,i+1)).filter(Boolean).length} von ${c.holes.length}) ›</button>
     ${mine?`<button class="btn block" data-a="anaOpen" data-v="${c.id}">Meine Bilanz pro Loch (${mine} Runde${mine>1?'n':''}) ›</button>`:''}
     <div class="sc-wrap"><table class="sc">
       <thead><tr><th>Loch</th>${cols.map(x=>`<th>${x.t?x.l:x.k+1}</th>`).join('')}</tr></thead>
@@ -4030,6 +4356,30 @@ document.addEventListener('click', e=>{
     /* Training */
     case 'swingOpen': S.view={name:'swing'}; S.confirm=null; render(); window.scrollTo(0,0); break;
     case 'swHand': ls('golfsc-hand', v); render(); break;
+    case 'gpsOn': gpsStart(); break;
+    case 'gmOpen': S.view={name:'greenMap', course:b.dataset.c, n:+b.dataset.n||1, k:'m', from:S.view}; render(); window.scrollTo(0,0); break;
+    case 'gmHole': { S.view={...S.view, n:+v, k:'m'}; gmCenterOnHole(S.view.course, +v); softGm(); break; }
+    case 'gmPt': S.view={...S.view, k:v}; softGm(); break;
+    case 'gmMode': S.view={...S.view, mode:v, hzA:null}; softGm(); break;
+    case 'gmHzT': S.view={...S.view, hzT:v, hzA:null}; softGm(); break;
+    case 'gmHzDel': { const vv=S.view, n=vv.n||1, id=gpsId(vv.course,n), cur=greenOf(vv.course,n); if(!cur) break; const doc={...cur, hz:(cur.hz||[]).filter((_,i)=>i!==+v), _t:Date.now()}; delete doc.id; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0); toast('Hindernis gelöscht'); softGm(); break; }
+    case 'hmHole': { S.view={...S.view, n:+v}; GM.fitFor=null; softGm(); break; }
+    case 'hmOpen': { const rr=S.rounds[v]; if(!rr) break; S.view={name:'holeMap', rid:v, course:courseKey(rr), n:+b.dataset.n||((rr.shots||[])[0]||{}).n||rr.holes[0].n, from:S.view}; GM.fitFor=null; render(); window.scrollTo(0,0); break; }
+    case 'measStart': measStart(b.dataset.r, +b.dataset.n); break;
+    case 'measClub': GPS.meas && (GPS.meas.club = GPS.meas.club===v ? null : v, ls('golfsc-meas', GPS.meas)); gpsPaint(); break;
+    case 'measSave': measSave(v==='next'); break;
+    case 'measCancel': GPS.meas=null; ls('golfsc-meas', null); gpsPaint(); break;
+    case 'measTake': measTake(v); break;
+    case 'shotDel': { const rr=S.rounds[b.dataset.r]; if(!rr) break; const x=clone(rr); x.id=rr.id; x.shots=(x.shots||[]).filter((_,i)=>i!==+v); saveRound(x); render(); break; }
+    case 'gmZoom': { const [w,h]=gmSize(); GM.zoomAt && GM.zoomAt(+v, w/2, h/2); break; }
+    case 'gmMe': if(!GPS.pos){ gpsStart(); toast('Suche deinen Standort …'); setTimeout(()=>{ if(GPS.pos){ [GM.cx,GM.cy]=ll2px(GPS.pos.lat,GPS.pos.lon,GM.z); gmDraw(); } }, 2500); } else { [GM.cx,GM.cy]=ll2px(GPS.pos.lat,GPS.pos.lon,GM.z); gmDraw(); } break;
+    case 'gmSearch': gmSearch(); break;
+    case 'gmGo': { const [la,lo]=v.split(',').map(Number); GM.z=17; Object.values(GM.imgs).forEach(i=>i.remove()); GM.imgs={}; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); gmDraw(); document.getElementById('gm')?.scrollIntoView({block:'center'}); break; }
+    case 'gmClear': { const vv=S.view; gpsClear(vv.course, vv.n||1); softGm(); break; }
+    case 'gpsOff': gpsStop(false); GPS.edit=false; gpsPaint(); break;
+    case 'gpsEdit': { const el=document.getElementById('gps-box'); const key=el?el.dataset.c+'#'+el.dataset.n:''; GPS.edit = GPS.edit===key ? false : key; gpsPaint(); break; }
+    case 'gpsSet': gpsSet(b.dataset.c, +b.dataset.n, v); break;
+    case 'gpsClear': gpsClear(b.dataset.c, +b.dataset.n); break;
     case 'theme': ls('golfsc-theme', v); applyTheme(); render(); break;
     case 'themeCycle': { const i=THEMES.findIndex(x=>x[0]===themeNow()), nx=THEMES[(i+1)%THEMES.length]; ls('golfsc-theme', nx[0]); applyTheme(); render(); toast('Darstellung: '+nx[1]); break; }
     case 'trainTab': S.trainTab=v; render(); break;
