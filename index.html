@@ -557,7 +557,6 @@ table.cmp-t td:first-child{white-space:normal;min-width:120px}
 .stage .hdr-who{min-width:46px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 10px rgba(18,41,31,.24)} .av.pillav{width:38px;height:38px}
 /* Strokesaver-Seiten haben rechts unten eine Tabelle mit Par und Längen: ausblenden, die Angaben stehen im Blatt */
 .stage-pic.tab img{clip-path:polygon(0 0,100% 0,100% 53%,86.3% 53%,86.3% 100%,0 100%)}
-.stage-pic.full img{inset:0;top:0;left:0;width:100%!important;height:100%;object-fit:cover;object-position:50% 45%;transform:none}
 .stage-pic svg{position:absolute;inset:0;width:100%;height:100%}
 :root[data-theme="dark"] .stage-pic img{filter:brightness(.87)}
 .stage-top{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:8px;align-items:center;z-index:2;pointer-events:none}
@@ -565,6 +564,31 @@ table.cmp-t td:first-child{white-space:normal;min-width:120px}
 .pill{border:0;border-radius:23px;min-height:46px;min-width:46px;padding:0 16px;background:#FFFFFF;color:#12291F;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 2px 10px rgba(18,41,31,.24)}
 .pill.ic{padding:0;flex:0 0 46px} .pill svg{width:21px;height:21px} .pill b{font-size:17px} .pill small{font-size:14px;color:#4A5E53}
 .stage-act{position:absolute;right:14px;bottom:36px;z-index:2}
+/* Loch ohne Bild: nur die Knopfzeile */
+.stage-bar .stage-top{position:static;pointer-events:auto} .stage-bar .stage-act{position:static;display:flex;justify-content:flex-end;padding-top:12px} .stage-bar .stage-act:empty{display:none}
+.stage-bar+.deck{margin-top:0}
+/* Luftbild als Lochbild */
+.stage .gm{height:100%;border:0;border-radius:0} .stage .gm.off{pointer-events:none}
+.stage .gm-ctrl{left:14px;right:auto;top:72px;z-index:2} .stage .gm-ctrl button{border-radius:20px;border:0;background:#FFFFFF;color:#12291F;box-shadow:0 2px 10px rgba(18,41,31,.24)}
+.stage .gm-attr{bottom:26px;right:14px}
+.stage.play.map{height:clamp(320px,52svh,520px)}
+.stage-hint{position:absolute;left:70px;top:74px;z-index:2;max-width:calc(100% - 84px)} .stage-hint:empty{display:none}
+.stage-hint span,.stage-hint button{display:block;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;font-weight:600;line-height:1.25;padding:9px 13px;border-radius:16px;text-align:left}
+.stage-hint{pointer-events:none} .stage-hint button{min-height:44px;pointer-events:auto}
+.shot-l.solid{stroke-dasharray:none;stroke-width:2.5}
+.gm-tg{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:3px solid #F2C230;box-shadow:0 0 3px rgba(0,0,0,.8),inset 0 0 3px rgba(0,0,0,.6)}
+.gm-pt.tee{background:#FFFFFF;color:#12291F}
+.gm-lbl.big{font-size:15px;padding:4px 10px;border-radius:12px}
+.stage.scene{height:clamp(300px,48svh,460px);background:#8CC8EC}
+.stage.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+:root[data-theme="dark"] .stage.scene canvas{filter:brightness(.8)}
+.scene-txt{position:absolute;left:20px;right:20px;top:74px;color:#12291F;pointer-events:none}
+.scene-txt h2{font-size:32px;line-height:1.1;margin:0;color:inherit;letter-spacing:-.02em} .scene-txt p{margin:6px 0 0;font-size:16px;font-weight:500}
+.run{border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);padding:14px 18px;min-height:64px;display:flex;align-items:center;gap:12px;text-align:left;width:100%}
+.run .main{flex:1;min-width:0} .run b{display:block;font-size:17px} .run span{font-size:14px}
+.run .chev{color:inherit} .home-go .hub-btn svg{width:26px;height:26px}
+.home-go{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gset{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .deck{position:relative;z-index:3;margin:-22px -16px 0;padding:20px 20px 4px;background:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-direction:column;gap:14px}
 :root[data-theme="sun"] .deck{border-top:1.5px solid var(--line)}
 .deck h2{margin:0}
@@ -602,8 +626,8 @@ body.on-hole nav.tabs{display:none}
 :root[data-theme="sun"] .playbar{border-top:1.5px solid var(--line)}
 .shots-fig{display:block;width:100%} .shots-fig text{font-family:var(--body);text-anchor:middle;font-weight:700}
 .gir-row{display:grid;grid-template-columns:126px 1fr;gap:20px;align-items:center}
-@media (max-height:700px){.stage{height:190px}.stage.play{height:200px}}
-@media (max-width:350px){header.top h1:not(.sub){font-size:20px}.erow{grid-template-columns:60px minmax(0,1fr)}.ebtns button{font-size:13px}.facts b{font-size:20px}}
+@media (max-height:700px){.stage{height:190px}.stage.scene{height:270px}.scene-txt p{display:none}.stage.play{height:200px}}
+@media (max-width:350px){.stage-top .pill.num small{display:none}header.top h1:not(.sub){font-size:20px}.erow{grid-template-columns:60px minmax(0,1fr)}.ebtns button{font-size:13px}.facts b{font-size:20px}}
 </style>
 </head><body>
 
@@ -702,7 +726,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.42', APP_DATE = '28.12.2026';
+const APP_VERSION = '3.44', APP_DATE = '28.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -729,7 +753,7 @@ const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* ---------- Speicher: localStorage dieses Browsers + Sicherung in der Datei ----------
    Dauerhaft im Browser: Runden, eigene Plätze, eigene Lochbilder, Profil (HCP-Index, Herren/Damen).
    Nur im Arbeitsspeicher: Gastrunden, Eingaben in Formularen, Filter, aktuelle Ansicht.
-   Netzwerk: keines. Die Content-Security-Policy im Kopf sperrt jede Verbindung, ausser zu swisstopo (Luftbild und Ortssuche beim Setzen der Greens). */
+   Netzwerk: keines. Die Content-Security-Policy im Kopf sperrt jede Verbindung, ausser zu swisstopo (Luftbild und Ortssuche beim Setzen der Greens, Luftbild auf Moossee 6 Loch). */
 const KEY = 'golfsc-data';
 const SHELL = '<header class="top"><div class="in" id="hdr"></div></header>\n<main class="wrap" id="app"></main>\n<nav class="tabs" aria-label="Hauptnavigation"><div class="in" id="tabs"></div></nav>\n<div id="toast" class="toast" hidden></div>\n';
 const clone = o => JSON.parse(JSON.stringify(o||{}));
@@ -1054,7 +1078,7 @@ function privacyCard(){
   const cf = S.confirm==='wipe';
   return `<div class="card stack"><h3>Datenschutz</h3>
     <ul class="info-list small">
-      <li>Die App verbindet sich nur mit ihrer eigenen Adresse. Einzige Ausnahme ist swisstopo, der Kartendienst des Bundes: Beim Setzen der Greens auf dem Luftbild lädt die App Kartenbilder von wmts.geo.admin.ch, und die Ortssuche fragt api3.geo.admin.ch. Dein Standort wird dabei nicht übermittelt. Eine Content-Security-Policy sperrt alle anderen Seiten und Dienste.</li>
+      <li>Die App verbindet sich nur mit ihrer eigenen Adresse. Einzige Ausnahme ist swisstopo, der Kartendienst des Bundes: Beim Setzen der Greens und auf den Runden vom Moossee 6 Loch, wo das Luftbild als Lochbild dient, lädt die App Kartenbilder von wmts.geo.admin.ch, und die Ortssuche fragt api3.geo.admin.ch. Dein Standort wird dabei nicht übermittelt. Eine Content-Security-Policy sperrt alle anderen Seiten und Dienste.</li>
       <li>Auf diesem Gerät (localStorage): Runden, Profile, eigene Plätze.${storageKB()!=null?` Belegt: ${storageKB()} KB.`:''}</li>
       <li>Online-Sicherung: Runden, Profile und eigene Plätze liegen zusätzlich in deinem Netlify-Konto (Netlify Blobs). Jedes Konto hat ein eigenes Passwort, gespeichert nur als verschlüsselter Hash. Andere sehen deine Runden nur mit deiner Freigabe, der Admin sieht alle. Gäste werden nicht online gespeichert.</li>
       <li>Nur im Arbeitsspeicher: Übungsrunden, Formulareingaben, Filter. Die Anmeldung nur, wenn «Auf diesem Gerät angemeldet bleiben» aus ist. Das Passwort selbst wird nie gespeichert.</li>
@@ -1971,15 +1995,17 @@ const HELP_FUNCS=[
   ['Training', 'Unter «Spielen» findest du die Kachel «Training». Im Reiter «Ballposition» siehst du für jeden Schlag, vom Driver bis zum Putt, wo der Ball liegt und wie die Füsse stehen. Im Reiter «Übungsspiele» gibt es Übungsspiele: Clock und Speed Control fürs Putten, Par 18 und 15 Chips fürs kurze Spiel, Fairways in Regulation und Kurz, mittel, lang für die Range. Jedes Spiel erklärt Aufbau und Wertung. Du tippst nach jedem Ball an, was passiert ist, das Ergebnis wird gespeichert. Oben stehen Vorschläge, welche Übung zu deinen Schwächen aus den letzten Runden passt. Die Bestwerte erscheinen auch in der Bestenliste.'],
   ['Konten und Freigaben', 'Auf der Website meldest du dich mit deinem Namen und deinem eigenen Passwort an. Unter dem Profil-Kreis oben rechts findest du «Mein Konto»: Passwort ändern, Name und Handicap, Abmelden. Bei «Freigaben» wählst du, wer deine Runden, Statistik und dein Training sehen darf. Was andere für dich freigeben, findest du in der Statistik und in der Bestenliste. Jeder kann ein neues Konto mit einem Startpasswort anlegen. Der Admin kann Passwörter zurücksetzen, Admin-Rechte vergeben und Konten löschen.'],
   ['Bestenliste', 'Der Pokal oben im Kopf öffnet die Bestenliste. Dort werden in verschiedenen Kategorien die Besten aller Profile gekürt: tiefste Runde, meiste Stableford-Punkte, wenigste Putts, beste Fairway-Quote, meiste Siege im Flight und mehr. Mit dem Platz-Filter siehst du die Rekorde pro Platz.'],
-  ['Runde starten', 'Am schnellsten auf der Startseite: Platz und Abschlag antippen, dann «Runde starten». Mit Mitspielern, für Front 9 oder Back 9 oder mit anderem Datum: «Mitspieler und weitere Einstellungen», oder unter «Spielen» auf «+ Neue Runde starten». Platz wählen, bei 18 Loch auch nur Front 9 oder Back 9 möglich. Dann die Spieler: du bist schon dabei, weitere Profile oder Gäste kannst du antippen (bis 4). Für jeden HCP-Index und Abschlag wählen, die Spielvorgabe rechnet die App selbst.'],
-  ['Während der Runde', 'Das Par ist schon eingetragen, du tippst nur noch + oder −. Dann die Putts antippen. Fairway, Strafschläge und Bunker sind freiwillig, machen die Statistik aber viel genauer. Green in Regulation rechnet die App selbst aus. Lochbild antippen zum Vergrössern. Jede Eingabe ist sofort gespeichert, auch wenn du die App schliesst.'],
+  ['Runde starten', 'Unter «Spielen» Platz und Abschlag antippen, dann «Runde starten». Für Mitspieler, nur Front 9 oder Back 9 oder ein anderes Datum tippst du auf «Mitspieler, Optionen». Bei den Spielern gilt: du bist schon dabei, weitere Profile oder Gäste kannst du antippen (bis 4). Für jeden HCP-Index und Abschlag wählen, die Spielvorgabe rechnet die App selbst.'],
+  ['Während der Runde', 'Das Par ist schon eingetragen, du tippst nur noch + oder −. Dann die Putts antippen. Fairway, Strafschläge und Bunker sind freiwillig, machen die Statistik aber viel genauer. Green in Regulation rechnet die App selbst aus. Lochbild antippen zum Vergrössern. Löcher ohne Lochbild zeigen nur die Eingabe. Jede Eingabe ist sofort gespeichert, auch wenn du die App schliesst.'],
   ['Schwung-Vergleich', 'Unter Spielen findest du die acht Phasen des Eisenschwungs als Zeichnung, von vorne und von hinten, mit Merkpunkten und typischen Fehlern. Für Linkshänder lassen sich die Bilder spiegeln. Du kannst ein eigenes Video wählen, zu jeder Phase die passende Stelle merken und beides nebeneinander ansehen. Das Video bleibt auf dem Handy und wird nicht hochgeladen.'],
   ['Mehrere Spieler (Flight)', 'Spielen mehrere Spieler auf einem Handy, hat jeder pro Loch einen eigenen Block mit + und − und den Putts. Darunter stehen für jeden Spieler Fairway, Green, Bunker, Strafen und Ballverlust. Jeder Spieler hat eine eigene Farbe am Rand, so siehst du, was zu wem gehört.'],
   ['Runde abschliessen oder löschen', 'Nach dem letzten Loch «Runde abschliessen», dann siehst du die Scorekarte aller Spieler. Mit «Diese Runde löschen» unten bei jedem Loch verwirfst du eine laufende Runde, nach einer Sicherheitsabfrage.'],
   ['Analyse nach der Runde', 'Nach dem Abschliessen zeigt die App eine kurze Analyse: wie die Runde im Vergleich zu deinen früheren Runden lief (auf demselben Platz, sobald es dort zwei gibt), was gut lief, was Schläge gekostet hat, die besten und teuersten Löcher und einen Hinweis fürs Training. Du findest sie auch später in jeder Runde unter den Kennzahlen.'],
   ['Runde nachträglich ändern', 'Öffne eine abgeschlossene Runde und tippe auf «Platz, Datum und Handicap ändern». Dort wählst du einen gespeicherten Platz oder trägst einen anderen Namen ein, dazu Abschlag, Datum, HCP-Index, Course Rating und Slope. Platz und Datum gelten für den ganzen Flight. Die Spielvorgabe wird neu berechnet.'],
   ['Darstellung', 'Mit dem Sonnen-Knopf oben wechselst du zwischen Standard (dunkelgrün), Hell für die Sonne und Dunkel für den Abend. Die Wahl gilt für dieses Gerät und steht auch unter «Sicherung und Daten».'],
-  ['GPS-Distanz zum Green', 'Während der Runde steht neben der Lochnummer die GPS-Distanz bis zur Mitte des Greens, darunter vorne und hinten. Weiter unten im Kasten «GPS-Distanz zum Green» stehen alle Angaben und Einstellungen. Dafür braucht jedes Loch einmal seine Green-Punkte. Du setzt sie entweder vor Ort (beim Green stehen und Anfang, Mitte oder Ende antippen) oder zu Hause auf dem Luftbild von swisstopo: unter «Plätze» beim Platz auf «Greens für die GPS-Distanz setzen», oder während der Runde über «Auf dem Luftbild setzen». Die Punkte werden online gesichert und gelten für alle Spieler.'],
+  ['GPS-Distanz zum Green', 'Die App zeigt dir während der Runde neben der Lochnummer, wie weit es von dir bis zur Mitte des Greens ist. Dafür muss sie wissen, wo das Green liegt. Du setzt es pro Loch einmal, danach gilt es für alle Runden und alle Spieler. Am einfachsten geht das zu Hause: unter «Plätze» beim Platz auf «Greens bearbeiten», dann auf dem Luftbild von swisstopo auf die Mitte des Greens tippen. Die App springt zum nächsten Loch. Ein gesetztes Green änderst du, indem du das Loch wählst und neu tippst. Anfang und Ende sind freiwillig, damit siehst du auch die Distanz bis vorne und hinten. Auf dem Platz geht es über «Hier setzen» unter dem Loch. Ohne gesetzte Greens läuft alles andere normal.'],
+  ['GPS ausblenden', 'Mit dem runden Zielkreuz oben auf der Lochseite blendest du alle GPS-Anzeigen und GPS-Knöpfe aus, und die App fragt den Standort nicht mehr ab. Nochmals antippen holt alles zurück. Die App merkt sich deine Wahl auf diesem Gerät.'],
+  ['Luftbild bei Moossee 6 Loch', 'Hier zeigt die App bei jedem Loch das Luftbild. Tippe beim ersten Mal auf die Mitte des Greens und dann auf den Abschlag, das wird gespeichert. Danach misst jeder Tipp auf das Bild die Distanz zu diesem Ziel und von dort bis zum Green. Mit eingeschaltetem GPS misst die App von deinem Standort aus. Korrigieren kannst du die Punkte unter «Plätze» bei «Greens bearbeiten». Das Luftbild braucht Empfang.'],
   ['Hindernisse', 'Auf dem Luftbild wählst du «Hindernisse», dann Bunker, Wasser oder Aus. Tippe auf den Anfang und das Ende. Während der Runde zeigt die GPS-Karte, wie weit es bis zum Hindernis ist und wie weit bis drüber. Angezeigt werden nur Hindernisse zwischen dir und dem Green.'],
   ['Schlaglänge messen', 'In der GPS-Karte auf «Schlag messen» tippen, wenn du beim Ball stehst, den Schläger wählen und beim nächsten Ball «Ball hier» tippen. «Weiter» misst gleich den nächsten Schlag. Die Längen landen in der Runde und beim Schläger im Bag. Dort kannst du sie als Distanz übernehmen. GPS misst die ganze Länge mit Rollen.'],
   ['Trackman einlesen', 'Unter «Bag» auf «Schläge einlesen». Du wählst eine CSV-Datei oder fügst den Text aus der Trackman-App ein. Doppelte Schläge lässt die App aus. Beim Schläger siehst du danach Carry, Total und, wenn die Seite dabei ist, deine Streuung. Sehr kurze Fehlschläge (unter 60 % des mittleren Carry) zählen nicht mit. Mit einem Tipp übernimmst du die Spanne als Distanz. Schläger mit Trackman-Daten haben im Bag ein kleines Zeichen vor der Distanz.'],
@@ -1995,7 +2021,7 @@ const HELP_FUNCS=[
 ];
 const HELP_STEPS=[
   'Profil anlegen: Name, Handicap-Index (Anfänger: 54) und Herren- oder Damenabschläge.',
-  'Auf der Startseite Platz und Abschlag wählen und «Runde starten» antippen.',
+  'Unter «Spielen» Platz und Abschlag wählen und «Runde starten» antippen.',
   'Auf jedem Loch mit + und − die Schläge anpassen und die Putts antippen.',
   'Nach dem letzten Loch «Runde abschliessen». Fertig, die Statistik füllt sich von selbst.'
 ];
@@ -2548,7 +2574,7 @@ function render(){
   else if(v && v.name==='best'){ title='Bestenliste'; back='Zurück'; html=viewBest(); }
   else if(v && v.name==='finish'){ title=(S.group||[]).some(r=>r.editing)?'Abschliessen und speichern':'Runde abschliessen'; back='Zurück'; html=viewFinish(); }
   else if(v && v.name==='holeMap'){ title='Lochkarte'; back='Zurück'; html=viewHoleMap(v); }
-  else if(v && v.name==='greenMap'){ const c=courseById(v.course); title='Greens setzen'; back='Zurück'; html=viewGreenMap(v); }
+  else if(v && v.name==='greenMap'){ const c=courseById(v.course); title='Greens'; back='Zurück'; html=viewGreenMap(v); }
   else if(v && v.name==='data'){ title='Sicherung und Daten'; back='Zurück'; html=viewData(); }
   else if(S.tab==='home'){ title='Golf Scorecard'; html=viewHome(); }
   else if(S.tab==='play'){ const g=curGroup(); if(g){ title=esc(g[0].courseName); html = g.length>1 ? viewFlight(g) : viewHole(g[0]); } else { title='Spielen'; html=viewPlayHub(); } }
@@ -2564,8 +2590,8 @@ function render(){
   $('#app').innerHTML = (who?'':asBar()) + html + `<p class="ver">Golf Scorecard · Version ${APP_VERSION} vom ${APP_DATE}</p>`;
   window.scrollTo(0, y);   // Seite bleibt, wo sie war
   if(GPS.watch!=null && !document.getElementById('gps-box') && !(document.getElementById('gm') && S.view && S.view.name==='greenMap')) gpsStop(true);
-  gmInit();
-  if(onHole) gpsPaint();
+  gmInit(); startHero();
+  if(onHole && !gpsHidden()) gpsPaint();
   if(document.getElementById('gps-box') && !GPS.on) gpsCard.tried=false;
   const strip = document.querySelector('.strip'), cur = strip && strip.querySelector('[aria-current="true"]');
   if(cur) strip.scrollLeft = cur.offsetLeft - strip.clientWidth/2 + cur.offsetWidth/2;   // nur seitlich, nie hoch
@@ -2707,25 +2733,32 @@ function recText(h, rec, ch){
   const dots = rec ? Array(Math.abs(rec)).fill(`<i class="dot ${rec<0?'minus':''}"></i>`).join('') : '';
   return `<div class="recv">${dots}<span>${rec>0?`${rec} Vorgabeschl${rec>1?'äge':'ag'} · Netto-Par ${h.par+rec}`:rec<0?`${-rec} Schlag zurück`:'Kein Vorgabeschlag'} ${ht('vorgabe')}</span></div>`;
 }
-/* Lochbild als Bühne oben: eingebautes Bild, sonst ein gezeichnetes Loch */
-const STAGE_ART='<svg viewBox="0 0 390 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M150 10C70 40 90 130 120 190C150 250 90 300 80 420H310C330 330 270 280 290 210C310 140 330 60 270 22C235 0 190-4 150 10Z" fill="#A9BE7C"/><path d="M178 52C130 78 150 140 168 200C184 254 150 310 140 420H232C250 320 222 270 236 200C250 140 262 90 236 60C220 44 200 42 178 52Z" fill="#7FA65A"/><ellipse cx="206" cy="82" rx="38" ry="27" fill="#B9D58A"/><path d="M150 108c12-10 24-2 20 8s-18 12-25 5-3-7 5-13Z" fill="#F1E3B8"/><path d="M262 118c12-6 20 4 14 12s-18 6-20-2 0-7 6-10Z" fill="#F1E3B8"/><path d="M208 82V40l20 8-20 8" fill="#D8552F" stroke="#12291F" stroke-width="2" stroke-linejoin="round"/><g fill="#5C7D42"><circle cx="96" cy="150" r="13"/><circle cx="112" cy="172" r="10"/><circle cx="304" cy="176" r="13"/><circle cx="300" cy="260" r="11"/><circle cx="92" cy="286" r="12"/></g></svg>';
+/* Lochbild als Bühne oben. Plätze in MAP_COURSES haben keinen massstäblichen Lochplan und zeigen das Luftbild mit Messung.
+   Löcher ohne beides zeigen kein Bild. */
+const MAP_COURSES=['moossee6'];
+const gpsHidden = () => !!ls('golfsc-gpshide');
 function stagePic(courseId, n, teeName){
-  const x=holeInfo(courseId, n), src=x.own||x.pic; if(!src) return `<div class="stage-pic" style="cursor:default">${STAGE_ART}</div>`;
+  if(MAP_COURSES.includes(courseId)){ const off=gpsHidden();
+    return `<div class="gm ${off?'off':''}" id="gm" data-stage="1" data-c="${esc(courseId)}" data-n="${n}" aria-label="Luftbild von Loch ${n}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
+      ${off?'':`<div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button></div><div class="stage-hint" id="stage-hint"></div>`}<div class="gm-attr">© swisstopo</div>`; }
+  const x=holeInfo(courseId, n), src=x.own||x.pic; if(!src) return '';
   const geo=x.pic && holeGeo(courseId,n);
-  return `<button class="stage-pic ${courseId==='moossee6'?'full':'tab'}" data-a="zoomPic" data-c="${esc(courseId)}" data-n="${n}" data-t="${esc(teeName||'')}" aria-label="Lochbild von Loch ${n} gross anzeigen${geo?' und Distanzen messen':''}"><img src="${src}" alt="Lochbild Loch ${n}"></button>`;
+  return `<button class="stage-pic tab" data-a="zoomPic" data-c="${esc(courseId)}" data-n="${n}" data-t="${esc(teeName||'')}" aria-label="Lochbild von Loch ${n} gross anzeigen${geo?' und Distanzen messen':''}"><img src="${src}" alt="Lochbild Loch ${n}"></button>`;
 }
 const ICON_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const gpsPill = () => { const off=gpsHidden(); return `<button class="pill ic" data-a="gpsHide" aria-pressed="${off}" aria-label="${off?'GPS-Anzeigen einblenden':'GPS-Anzeigen ausblenden'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/>${off?'<path d="M4 4l16 16" stroke-width="2.6"/>':''}</svg></button>`; };
 const themePill = () => `<button class="pill ic" data-a="themeCycle" aria-label="Darstellung wechseln">${THEME_ICON}</button>`;
 function holeStage(courseId, n, teeName, score, rid){
-  return `<section class="stage play">${stagePic(courseId, n, teeName)}
-    <div class="stage-top"><button class="pill ic" data-a="tab" data-v="home" aria-label="Zur Startseite">${ICON_BACK}</button><span class="spacer"></span>${themePill()}<button class="pill num" data-a="scoreJump" aria-label="Zwischenstand und alle Löcher">${score}</button></div>
+  const pic=stagePic(courseId, n, teeName);
+  return `<section class="${!pic?'stage-bar':MAP_COURSES.includes(courseId)?'stage play map':'stage play'}">${pic}
+    <div class="stage-top"><button class="pill ic" data-a="tab" data-v="home" aria-label="Zur Startseite">${ICON_BACK}</button><span class="spacer"></span>${gpsPill()}${themePill()}<button class="pill num" data-a="scoreJump" aria-label="Zwischenstand und alle Löcher">${score}</button></div>
     <div class="stage-act" id="meas-pill" data-n="${n}" data-r="${esc(rid||'')}">${measPill(n, rid)}</div></section>`;
 }
-const measPill = (n, rid) => rid && !(GPS.on && GPS.meas && GPS.meas.rid===rid) ? `<button class="pill" data-a="measGo" data-r="${esc(rid)}" data-n="${n}">Schlag messen</button>` : '';
+const measPill = (n, rid) => rid && !gpsHidden() && !(GPS.on && GPS.meas && GPS.meas.rid===rid) ? `<button class="pill" data-a="measGo" data-r="${esc(rid)}" data-n="${n}">Schlag messen</button>` : '';
 /* Distanz neben der Lochnummer */
 function distHead(cid, n){
   const P=greenPts(greenOf(cid, n)), any=P.f||P.m||P.b;
-  if(!any) return `<button class="btn small" data-a="gmOpen" data-c="${esc(cid)}" data-n="${n}">Green setzen</button>`;
+  if(!any || gpsHidden()) return '';
   if(!GPS.on) return `<button class="btn small" data-a="gpsOn">Distanz anzeigen</button>`;
   if(!GPS.pos) return `<span>${GPS.err?'Kein GPS':'Suche GPS …'}</span>`;
   const me=[GPS.pos.lat,GPS.pos.lon], d=k=>P[k]?Math.round(geoDist(me,P[k])):null, k=P.m?'m':P.f?'f':'b', main=d(k);
@@ -2860,7 +2893,9 @@ function hzBox(cid, n){
 }
 function gpsInner(cid, n, rid){
   const g=greenOf(cid, n), P=greenPts(g), any=P.f||P.m||P.b;
-  if(!GPS.on) return `<div class="gps-off"><div><b>GPS-Distanz zum Green</b><div class="small muted">${any?'Für dieses Loch ist das Green gesetzt.':`Green noch nicht gesetzt. <button class="btn ghost small" style="min-height:0;padding:0" data-a="gmOpen" data-c="${esc(cid)}" data-n="${n}">Auf dem Luftbild setzen</button>`}</div></div><button class="btn small" data-a="gpsOn">Einschalten</button></div>`;
+  if(!GPS.on) return any
+    ? `<div class="gps-off"><div><b>GPS-Distanz zum Green</b><div class="small muted">Für dieses Loch ist das Green gesetzt.</div></div><button class="btn small" data-a="gpsOn">Einschalten</button></div>`
+    : `<div class="gps-off"><div><b>GPS-Distanz zum Green</b><div class="small muted">Für dieses Loch fehlt das Green noch. Du kannst es jederzeit unter «Plätze» setzen, die Runde geht auch ohne.</div></div><button class="btn small" data-a="gpsOn">Hier setzen</button></div>`;
   const me = GPS.pos ? [GPS.pos.lat, GPS.pos.lon] : null;
   const d = k => me && P[k] ? Math.round(geoDist(me, P[k])) : null;
   const far = d('m')!=null && d('m')>1500;
@@ -2876,18 +2911,18 @@ function gpsInner(cid, n, rid){
       ${any?`<button class="btn ghost small" data-a="gpsClear" data-c="${esc(cid)}" data-n="${n}">Punkte dieses Lochs löschen</button>`:''}</div>`;
   return `<div class="gps-top"><b>GPS-Distanz zum Green</b><button class="btn ghost small" data-a="gpsOff">Aus</button></div>
     ${head}
-    ${any ? nums : '<p class="small" style="margin:0">Das Green dieses Lochs ist noch nicht gesetzt. Wenn du beim Green stehst, tippe auf Anfang, Mitte und Ende. Eines genügt, mit allen dreien siehst du auch die Tiefe des Greens.</p>'}
+    ${any ? nums : '<p class="small" style="margin:0">Das Green dieses Lochs ist noch nicht gesetzt. Stell dich in die Mitte des Greens und tippe auf «Mitte», das genügt. Anfang und Ende sind freiwillig.</p>'}
     ${!any || GPS.edit===cid+'#'+n ? setBtns : `<button class="btn ghost small" data-a="gpsEdit">Green-Punkte anpassen</button>`}
     ${hzBox(cid, n)}
     ${GPS.meas && GPS.meas.rid===rid ? '' : measBox(cid, n, rid)}
-    <div class="grid2"><button class="btn ghost small" data-a="gmOpen" data-c="${esc(cid)}" data-n="${n}">Green und Hindernisse setzen</button>${rid?`<button class="btn ghost small" data-a="hmOpen" data-v="${esc(rid)}" data-n="${n}">Lochkarte</button>`:''}</div>`;
+    <div class="grid2"><button class="btn ghost small" data-a="gmOpen" data-c="${esc(cid)}" data-n="${n}">Auf dem Luftbild bearbeiten</button>${rid?`<button class="btn ghost small" data-a="hmOpen" data-v="${esc(rid)}" data-n="${n}">Lochkarte</button>`:''}</div>`;
 }
 
 /* ---------- Greens auf dem Luftbild setzen (SWISSIMAGE von swisstopo, Web-Mercator-Kacheln) ----------
    Ziehen verschiebt, + und − oder zwei Finger zoomen, Antippen setzt den gewählten Punkt des gewählten Lochs. */
 const GM_TILE = (z,x,y) => `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/${z}/${x}/${y}.jpeg`;
 const GM_MAX=19, GM_MIN=7;
-const GM_HOME={moossee18:[47.0215,7.4815], moossee9:[47.0215,7.4815], wylihofgb:[47.2105,7.6045], wylihofrg:[47.2105,7.6045], wylihofbr:[47.2105,7.6045]};
+const GM_HOME={moossee6:[47.0215,7.4815], moossee18:[47.0215,7.4815], moossee9:[47.0215,7.4815], wylihofgb:[47.2105,7.6045], wylihofrg:[47.2105,7.6045], wylihofbr:[47.2105,7.6045]};
 const GM={z:17, cx:0, cy:0, imgs:{}, ptr:{}, moved:0, pinch:null};
 const gmW = z => 256*Math.pow(2,z);
 const ll2px = (lat, lon, z) => { const W=gmW(z), s=Math.sin(lat*Math.PI/180); return [(lon+180)/360*W, (0.5 - Math.log((1+s)/(1-s))/(4*Math.PI))*W]; };
@@ -2915,15 +2950,17 @@ function viewHoleMap(v){
 }
 function viewGreenMap(v){
   const c=courseById(v.course), n=c?c.holes.length:18, hole=Math.min(n, Math.max(1, v.n||1)), k=v.k||'m';
-  const g=greenOf(v.course, hole);
-  const cnt=Array.from({length:n},(_,i)=>greenOf(v.course,i+1)).filter(x=>x&&(x.f||x.m||x.b)).length;
+  const g=greenOf(v.course, hole), hz=v.mode==='hz', set=greenSet(v.course, hole), par=c&&c.holes[hole-1]?c.holes[hole-1].par:null;
+  const cnt=Array.from({length:n},(_,i)=>greenSet(v.course,i+1)).filter(Boolean).length;
+  const info=holeInfo(v.course, hole), pic=info.own||info.pic, tees=MAP_COURSES.includes(v.course);
   return `<div class="stack" style="gap:10px">
-    <p class="small muted" style="margin:0">Wähle Loch und Punkt, dann tippe auf dem Luftbild auf die Stelle. Ziehen verschiebt das Bild, mit + und − oder zwei Fingern zoomst du. ${cnt} von ${n} Greens gesetzt.</p>
-    <div class="strip gm-strip" role="tablist" aria-label="Löcher">${Array.from({length:n},(_,i)=>{ const x=greenOf(v.course,i+1), ok=x&&(x.f||x.m||x.b); return `<button data-a="gmHole" data-v="${i+1}" aria-current="${i+1===hole}"><span class="n">${i+1}</span><span class="v">${ok?'✓':'·'}</span></button>`; }).join('')}</div>
+    <p class="small muted" style="margin:0">Damit zeigt dir die App auf der Runde, wie weit es noch bis zum Green ist. Pro Loch einmal auf die Mitte des Greens tippen genügt. ${cnt} von ${n} gesetzt.</p>
+    <div class="strip gm-strip" role="tablist" aria-label="Löcher">${Array.from({length:n},(_,i)=>{ const ok=greenSet(v.course,i+1); return `<button data-a="gmHole" data-v="${i+1}" aria-current="${i+1===hole}"><span class="n">${i+1}</span><span class="v">${ok?'✓':'·'}</span></button>`; }).join('')}</div>
     <div class="seg">${[['green','Green'],['hz','Hindernisse']].map(([kk,l])=>`<button data-a="gmMode" data-v="${kk}" aria-pressed="${(v.mode||'green')===kk}">${l}</button>`).join('')}</div>
     ${v.mode==='hz' ? `<div class="seg">${HZ_TYPES.map(([kk,l])=>`<button data-a="gmHzT" data-v="${kk}" aria-pressed="${(v.hzT||'bunker')===kk}">${l}</button>`).join('')}</div>
       <p class="small" style="margin:0">${v.hzA?'Jetzt auf das <b>Ende</b> tippen, also die Stelle, die du überspielen musst.':'Tippe auf den <b>Anfang</b> des Hindernisses (vom Abschlag aus gesehen), dann auf das Ende.'}</p>`
-    : `<div class="seg">${[['f','Anfang'],['m','Mitte'],['b','Ende']].map(([kk,l])=>`<button data-a="gmPt" data-v="${kk}" aria-pressed="${k===kk}">${g&&g[kk]?'✓ ':''}${l}</button>`).join('')}</div>`}
+    : `<div class="gset"><div><b>Loch ${hole}${par?' · Par '+par:''}</b><div class="small muted">${k==='tee'?'Tippe auf den Abschlag':v.fb?`Tippe auf ${{f:'den Anfang',m:'die Mitte',b:'das Ende'}[k]} des Greens`:set?'Gesetzt. Zum Ändern neu antippen.':'Tippe auf die Mitte des Greens'}</div></div>${pic?`<button class="btn small" data-a="gmPic">Lochbild</button>`:''}</div>
+      ${v.fb||tees?`<div class="seg">${[...(v.fb?[['f','Anfang'],['m','Mitte'],['b','Ende']]:[['m','Green']]),...(tees?[['tee','Abschlag']]:[])].map(([kk,l])=>`<button data-a="gmPt" data-v="${kk}" aria-pressed="${k===kk}">${g&&g[kk]?'✓ ':''}${l}</button>`).join('')}</div>`:''}`}
     <div class="gm-wrap">
       <div class="gm" id="gm" data-c="${esc(v.course)}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
       <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button><button data-a="gmMe" aria-label="Zu meinem Standort">◎</button></div>
@@ -2931,9 +2968,50 @@ function viewGreenMap(v){
     </div>
     <div class="row" style="gap:8px"><input class="in" id="gm-q" placeholder="Ort suchen, z. B. Golf Moossee" style="flex:1"><button class="btn" data-a="gmSearch">Suchen</button></div>
     <div id="gm-res"></div>
+    ${hz?'':`<label class="switch"><input type="checkbox" data-a="gmFb" ${v.fb?'checked':''}><span>Auch Anfang und Ende setzen<br><span class="small muted">Freiwillig. Du siehst dann zusätzlich, wie weit es bis vorne und hinten ist.</span></span></label>`}
     ${v.mode==='hz' && g && (g.hz||[]).length ? `<div class="list">${g.hz.map((x,i)=>`<div class="li"><span class="gm-hz ${x.t} inl">${i+1}</span><div class="main"><div class="t">${hzName(x.t)}</div><div class="s">${x.b?Math.round(geoDist(x.a,x.b))+' m lang':''}</div></div><button class="btn ghost small" data-a="gmHzDel" data-v="${i}">Löschen</button></div>`).join('')}</div>`:''}
     ${v.mode!=='hz' && g&&(g.f||g.m||g.b)?`<button class="btn ghost small" data-a="gmClear" style="align-self:flex-start">Green-Punkte von Loch ${hole} löschen</button>`:''}
   </div>`;
+}
+/* ---------- Luftbild als Lochbild mit Messung ----------
+   Zuerst Green und Abschlag antippen (einmal pro Loch, gespeichert im Green-Eintrag als m und tee), danach misst jeder Tipp
+   zum gewählten Ziel: vom eigenen Standort, sonst vom Abschlag, und vom Ziel bis zur Mitte des Greens. */
+const stageEl = () => { const el=document.getElementById('gm'); return el && el.dataset.stage ? el : null; };
+function stageInfo(){
+  const el=stageEl(); if(!el) return null;
+  const cid=el.dataset.c, n=+el.dataset.n, key=cid+'#'+n, g=greenOf(cid, n), P=greenPts(g), green=P.m||P.f||P.b||null;
+  const me=GPS.on&&GPS.pos?[GPS.pos.lat,GPS.pos.lon]:null, near=!!(me && geoDist(me, green||gmCenterFor(cid))<1500);
+  return {cid, n, key, g, green, near, from: near ? me : g&&g.tee || null, target: GM.tg&&GM.tg.key===key ? GM.tg.p : null};
+}
+function stageFit(){
+  const i=stageInfo(); if(!i) return;
+  const key=[i.key, !!i.green, !!i.from, i.near].join('|'); if(GM.fitFor===key && GM.course===i.cid) return;
+  GM.fitFor=key; GM.course=i.cid;
+  const pts=[i.green, i.from].filter(Boolean);
+  if(pts.length===2) gmFit(pts, 190); else { const [la,lo]=pts[0]||gmCenterFor(i.cid); GM.z=i.near&&!i.green?18:17; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); }
+  GM.cy-=27;   // oben liegen die Knöpfe, unten das Blatt
+}
+function stageTap(lat, lon){
+  const i=stageInfo(); if(!i || gpsHidden()) return; const p=[+lat.toFixed(6), +lon.toFixed(6)];
+  const k = !i.green ? 'm' : !i.from ? 'tee' : null;
+  if(k){ const id=gpsId(i.cid, i.n), doc={...(i.g||{}), kind:'green', course:i.cid, n:i.n, [k]:p, _t:Date.now()}; delete doc.id;
+    S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0); toast(k==='m'?'Green gesetzt':'Abschlag gesetzt'); gpsPaint(); return; }
+  GM.tg={key:i.key, p}; gmDraw();
+}
+function stageOverlay(x0, y0, w, h, z){
+  const i=stageInfo(), hint=document.getElementById('stage-hint'); if(!i || gpsHidden()) return '';
+  const P = p => { const [px,py]=ll2px(p[0],p[1],z); return [px-x0, py-y0]; }, out=[], svg=[];
+  const line=(a, b, big)=>{ const p=P(a), q=P(b); svg.push(`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" class="shot-l solid"/>`);
+    out.push(`<span class="gm-lbl big num" style="left:${(p[0]+q[0])/2}px;top:${(p[1]+q[1])/2}px">${Math.round(geoDist(a,b))} m</span>`); };
+  const dot=(p, cls, txt)=>{ const q=P(p); out.push(`<span class="${cls}" style="left:${q[0]}px;top:${q[1]}px">${txt||''}</span>`); };
+  if(i.target && i.from){ line(i.from, i.target); if(i.green) line(i.target, i.green); }
+  else if(i.from && i.green) line(i.from, i.green);
+  if(i.green) dot(i.green, 'gm-pt m', 'G');
+  if(i.near) dot(i.from, 'gm-me'); else if(i.from) dot(i.from, 'gm-pt tee', 'A');
+  if(i.target) dot(i.target, 'gm-tg');
+  if(hint){ const t = !i.green ? '<span>Tippe auf die Mitte des Greens</span>' : !i.from ? '<span>Tippe auf den Abschlag</span>' : i.target ? '<button data-a="stageClear">Ziel löschen</button>' : '<span>Tippe auf ein Ziel zum Messen</span>';
+    if(hint.dataset.t!==t){ hint.dataset.t=t; hint.innerHTML=t; } }
+  return `<svg class="gm-svg" width="${w}" height="${h}">${svg.join('')}</svg>`+out.join('');
 }
 function gmSize(){ const el=document.getElementById('gm'); return el ? [el.clientWidth, el.clientHeight] : [0,0]; }
 function gmDraw(){
@@ -2945,7 +3023,7 @@ function gmDraw(){
     let im=GM.imgs[key]; if(!im){ im=document.createElement('img'); im.alt=''; im.draggable=false; im.onerror=()=>{ im.style.visibility='hidden'; }; im.src=GM_TILE(z, ((tx%N)+N)%N, ty); GM.imgs[key]=im; tl.appendChild(im); }
     im.style.transform=`translate(${Math.round(tx*256-x0)}px,${Math.round(ty*256-y0)}px)`; }
   Object.keys(GM.imgs).forEach(k=>{ if(!need[k]){ GM.imgs[k].remove(); delete GM.imgs[k]; } });
-  mk.innerHTML=gmOverlay(x0, y0, w, h, z);
+  mk.innerHTML=el.dataset.stage ? stageOverlay(x0, y0, w, h, z) : gmOverlay(x0, y0, w, h, z);
 }
 
 const HZ_TYPES=[['bunker','Bunker'],['water','Wasser'],['out','Aus']];
@@ -2961,9 +3039,9 @@ function gmOverlay(x0, y0, w, h, z){
       if(b) svg.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="hz-l ${x.t}"/>`);
       out.push(`<span class="gm-hz ${x.t}" style="left:${a[0]}px;top:${a[1]}px">${i+1}</span>`);
       if(b) out.push(`<span class="gm-hz ${x.t} end" style="left:${b[0]}px;top:${b[1]}px"></span>`); });
-    ['f','m','b'].forEach(k=>{ const p=g[k]||(k==='m'?G.m:null); if(!p) return; if(g.n!==hole && k!=='m') return; if(hm && g.n!==hole) return;
+    ['f','m','b','tee'].forEach(k=>{ const p=g[k]||(k==='m'?G.m:null); if(!p) return; if(g.n!==hole && k!=='m') return; if(hm && g.n!==hole) return;
       const q=P(p); if(!vis(q)) return;
-      out.push(g.n===hole ? `<span class="gm-pt ${k} ${!hm&&!editHz&&(v.k||'m')===k?'sel':''}" style="left:${q[0]}px;top:${q[1]}px">${{f:'A',m:'M',b:'E'}[k]}</span>`
+      out.push(g.n===hole ? `<span class="gm-pt ${k} ${!hm&&!editHz&&(v.k||'m')===k?'sel':''}" style="left:${q[0]}px;top:${q[1]}px">${{f:'A',m:'M',b:'E',tee:'T'}[k]}</span>`
         : `<span class="gm-pt other" style="left:${q[0]}px;top:${q[1]}px">${g.n}</span>`); }); });
   if(editHz && v.hzA){ const a=P(v.hzA); out.push(`<span class="gm-hz ${v.hzT||'bunker'} pend" style="left:${a[0]}px;top:${a[1]}px">?</span>`); }
   if(hm){ const r=S.rounds[v.rid]||((S.view.list||[])[0]); const shots=((r&&r.shots)||[]).filter(x=>x.n===hole);
@@ -2975,10 +3053,10 @@ function gmOverlay(x0, y0, w, h, z){
   if(GPS.pos && !hm){ const q=P([GPS.pos.lat,GPS.pos.lon]); out.push(`<span class="gm-me" style="left:${q[0]}px;top:${q[1]}px"></span>`); }
   return `<svg class="gm-svg" width="${w}" height="${h}">${svg.join('')}</svg>` + out.join('');
 }
-function gmFit(pts){
+function gmFit(pts, padY=70){
   if(!pts.length) return false; const [w,h]=gmSize(); const W=w||360, H=h||480;
   let z=GM_MAX; for(; z>GM_MIN; z--){ const ps=pts.map(p=>ll2px(p[0],p[1],z)), xs=ps.map(p=>p[0]), ys=ps.map(p=>p[1]);
-    if(Math.max(...xs)-Math.min(...xs) < W-70 && Math.max(...ys)-Math.min(...ys) < H-70) break; }
+    if(Math.max(...xs)-Math.min(...xs) < W-70 && Math.max(...ys)-Math.min(...ys) < H-padY) break; }
   const ps=pts.map(p=>ll2px(p[0],p[1],z)); GM.z=z; GM.cx=(Math.min(...ps.map(p=>p[0]))+Math.max(...ps.map(p=>p[0])))/2; GM.cy=(Math.min(...ps.map(p=>p[1]))+Math.max(...ps.map(p=>p[1])))/2;
   return true;
 }
@@ -2990,9 +3068,10 @@ function holePts(cid, n, r){
 }
 function gmInit(){
   const el=document.getElementById('gm'); if(!el || el.dataset.ready) return; el.dataset.ready='1';
-  GM.imgs={};
+  GM.ptr={}; const tiles=document.getElementById('gm-tiles'); Object.values(GM.imgs).forEach(im=>tiles.appendChild(im));   // geladene Kacheln weiterverwenden, sonst flackert es bei jeder Eingabe
   const v=S.view||{};
-  if(v.name==='holeMap'){ if(GM.fitFor!==v.rid+'#'+v.n){ GM.fitFor=v.rid+'#'+v.n; GM.course=v.course; const r=S.rounds[v.rid]||(v.list||[])[0]; const el2=document.getElementById('gm'); if(!gmFit(holePts(v.course, v.n, r))){ const [la,lo]=gmCenterFor(v.course); GM.z=16; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); } } }
+  if(el.dataset.stage) stageFit();
+  else if(v.name==='holeMap'){ if(GM.fitFor!==v.rid+'#'+v.n){ GM.fitFor=v.rid+'#'+v.n; GM.course=v.course; const r=S.rounds[v.rid]||(v.list||[])[0]; const el2=document.getElementById('gm'); if(!gmFit(holePts(v.course, v.n, r))){ const [la,lo]=gmCenterFor(v.course); GM.z=16; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); } } }
   else if(!GM.course || GM.course!==v.course){ GM.course=v.course; GM.fitFor=null; const [la,lo]=gmCenterFor(v.course); GM.z=17; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); }
   const zoomAt=(d, sx, sy)=>{ const nz=Math.max(GM_MIN, Math.min(GM_MAX, GM.z+d)); if(nz===GM.z) return; const [w,h]=gmSize();
     const ax=GM.cx-w/2+sx, ay=GM.cy-h/2+sy, f=Math.pow(2,nz-GM.z); GM.cx=ax*f-(sx-w/2); GM.cy=ay*f-(sy-h/2); GM.z=nz;
@@ -3006,7 +3085,7 @@ function gmInit(){
       if(GM.pinch && !GM.pinch.done && (d/GM.pinch.d>1.6 || d/GM.pinch.d<0.62)){ const r=el.getBoundingClientRect(); zoomAt(d>GM.pinch.d?1:-1, (a.x+b.x)/2-r.left, (a.y+b.y)/2-r.top); GM.pinch={d, done:false}; } } });
   const up=e=>{ const had=GM.ptr[e.pointerId]; delete GM.ptr[e.pointerId]; if(Object.keys(GM.ptr).length<2) GM.pinch=null;
     if(had && GM.moved<8 && e.type==='pointerup'){ const r=el.getBoundingClientRect(), [w,h]=gmSize();
-      const [la,lo]=px2ll(GM.cx-w/2+(e.clientX-r.left), GM.cy-h/2+(e.clientY-r.top), GM.z); gmSetPoint(la, lo); } };
+      const [la,lo]=px2ll(GM.cx-w/2+(e.clientX-r.left), GM.cy-h/2+(e.clientY-r.top), GM.z); if(el.dataset.stage) stageTap(la, lo); else gmSetPoint(la, lo); } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('wheel', e=>{ e.preventDefault(); const r=el.getBoundingClientRect(); zoomAt(e.deltaY<0?1:-1, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
   gmDraw();
@@ -3019,12 +3098,14 @@ function gmSetPoint(lat, lon){
     const doc={...cur, kind:'green', course:v.course, n, hz:[...(cur.hz||[]), {t:v.hzT||'bunker', a:v.hzA, b:p}], _t:Date.now()}; delete doc.id;
     S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0);
     S.view={...v, hzA:null}; toast(hzName(v.hzT||'bunker')+' gespeichert'); softGm(); return; }
-  const k=v.k||'m', n=v.n||1, id=gpsId(v.course, n), cur=greenOf(v.course, n)||{};
+  const k=v.k||'m', n=v.n||1, id=gpsId(v.course, n), cur=greenOf(v.course, n)||{}, had=!!cur[k];
   const doc={...cur, kind:'green', course:v.course, n, [k]:[+lat.toFixed(6), +lon.toFixed(6)], _t:Date.now()}; delete doc.id;
   S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0);
-  const nextK = k==='f' ? 'm' : k==='m' ? 'b' : null;
-  toast(`Loch ${n}: ${{f:'Anfang',m:'Mitte',b:'Ende'}[k]} gesetzt`);
-  if(nextK) S.view={...v, k:nextK}; else { const c=courseById(v.course), N=c?c.holes.length:18; S.view={...v, n:Math.min(N, n+1), k:'f'}; if(n<N) gmCenterOnHole(v.course, n+1, n); }
+  toast(`Loch ${n}: ${{f:'Anfang',m:'Mitte',b:'Ende',tee:'Abschlag'}[k]} ${had?'geändert':'gesetzt'}`);
+  if(!had){   // neu gesetzt: zum nächsten Punkt oder Loch, beim Ändern stehen bleiben
+    const c=courseById(v.course), N=c?c.holes.length:18, last=MAP_COURSES.includes(v.course) && !cur.tee && k!=='tee' ? 'tee' : null, nextK = v.fb ? {f:'m',m:'b'}[k]||last : last;
+    if(nextK) S.view={...v, k:nextK};
+    else if(n<N){ S.view={...v, n:n+1, k:v.fb?'f':'m'}; gmCenterOnHole(v.course, n+1); } }
   softGm();
 }
 function gmCenterOnHole(cid, n, prev){ const g=greenOf(cid,n), P=greenPts(g), p=P.m||P.f||P.b; if(p){ [GM.cx,GM.cy]=ll2px(p[0],p[1],GM.z); } }
@@ -3039,6 +3120,7 @@ async function gmSearch(){
   }catch(e){ box.innerHTML='<p class="small" style="color:var(--birdie)">Die Suche hat nicht geklappt. Ohne Internet geht sie nicht.</p>'; }
 }
 function gpsCard(cid, n, rid){
+  if(gpsHidden()) return '';
   if(!GPS.on && ls('golfsc-gps') && !gpsCard.tried){ gpsCard.tried=true; setTimeout(gpsStart, 0); }
   return `<div class="card gps-card stack" id="gps-box" data-c="${esc(cid)}" data-n="${n}" data-r="${esc(rid||'')}" style="gap:8px">${gpsInner(cid, n, rid)}</div>`;
 }
@@ -3047,6 +3129,7 @@ function gpsPaint(){
   const hd=document.getElementById('hd-dist'); if(hd) hd.innerHTML=distHead(hd.dataset.c, +hd.dataset.n);
   const mp=document.getElementById('meas-pill'); if(mp) mp.innerHTML=measPill(+mp.dataset.n, mp.dataset.r);
   const lv=document.getElementById('meas-live'); if(lv && el) lv.innerHTML = GPS.on && GPS.meas && GPS.meas.rid===el.dataset.r ? `<div class="card">${measBox(el.dataset.c, +el.dataset.n, el.dataset.r)}</div>` : '';
+  if(stageEl()){ stageFit(); gmDraw(); }
 }
 function holeHead(h, lenTxt){
   return `<div class="hole-head">
@@ -3887,9 +3970,19 @@ function swAfterRender(){
 }
 
 /* --- Spielen: neue Runde starten und alle bisherigen Runden --- */
+function quickCard(){
+  const q=meProf() && homePick(), short=c=>c.name.replace(/\s+\d+\s*Loch$/,'');
+  if(!q) return '<button class="btn primary block big" data-a="newRound">Neue Runde</button>';
+  return `<h3 style="margin:0">Neue Runde</h3>
+    <div class="crs">${q.list.map(c=>`<button data-a="quickCourse" data-v="${esc(c.id)}" aria-pressed="${c.id===q.c.id}"><b>${esc(short(c))}</b><span>${c.holes.length} Loch, Par ${coursePar(c)}</span></button>`).join('')}</div>
+    <div class="tees"><span>Abschlag</span>${q.c.tees.map((t,k)=>`<button class="chip" data-a="quickTee" data-v="${k}" aria-pressed="${k===q.tee}">${esc(t.name)}</button>`).join('')}</div>
+    <button class="btn primary block big" data-a="quickStart">Runde starten</button>
+    <div class="grid2"><button class="btn small" data-a="newRound">Anderer Platz</button><button class="btn small" data-a="quickOpts">Mitspieler, Optionen</button></div>`;
+}
 function viewPlayHub(){
   return `<div class="stack">
-    <button class="btn primary block big" data-a="newRound">+ Neue Runde starten</button>
+    ${quickCard()}
+    <h3 style="margin:10px 0 0">Üben und auswerten</h3>
     <div class="hub-grid">
       <button class="hub-btn" data-a="cmpOpen" data-v="">${HUB_ICON.cmp}<b>Runden vergleichen</b><span>Zwei Runden nebeneinander</span></button>
       <button class="hub-btn" data-a="anaOpen" data-v="">${HUB_ICON.ana}<b>Lochanalyse</b><span>Jedes Loch im Rückblick</span></button>
@@ -4221,11 +4314,15 @@ async function delHoleImg(courseId, n){
 }
 
 /* --- Plätze --- */
+const greenSet = (cid, n) => { const g=greenOf(cid, n); return !!(g && (g.f||g.m||g.b)); };
+const greenCount = c => c.holes.filter((_,i)=>greenSet(c.id, i+1)).length;
+const greenState = c => { const k=greenCount(c), n=c.holes.length; return !k ? 'Noch keine gesetzt' : k===n ? `Alle ${n} gesetzt` : `${k} von ${n} gesetzt`; };
 function viewCourses(){
   const cs=courses();
   return `<div class="stack">
-    <div class="list">${cs.map(c=>`<button class="li" data-a="openCourse" data-v="${c.id}">
-      <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.place||'')} · ${c.holes.length} Loch · Par ${coursePar(c)} · ${c.tees.length} Abschläge</div></div><span class="chev">›</span></button>`).join('')||'<div class="empty"><b>Keine Plätze</b></div>'}</div>
+    ${cs.map(c=>`<div class="list"><button class="li" data-a="openCourse" data-v="${c.id}">
+      <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.place||'')} · ${c.holes.length} Loch · Par ${coursePar(c)} · ${c.tees.length} Abschläge</div></div><span class="chev">›</span></button>
+      <button class="li" data-a="gmOpen" data-c="${esc(c.id)}"><div class="main"><div class="t">Greens bearbeiten</div><div class="s">${greenState(c)}</div></div><span class="chev">›</span></button></div>`).join('')||'<div class="empty"><b>Keine Plätze</b></div>'}
     <div class="ask">
       <h3>Neuen Platz von Claude erfassen lassen</h3>
       <p class="small">Schreib Claude im Projekt «Golf Scorecard», welchen Platz du spielst. Claude sucht Par, Hcp, Distanzen pro Tee, Course Rating, Slope und Lochbilder im Internet und baut den Platz in die App ein. Nach dem Veröffentlichen ist er auf allen Handys da, eure Runden bleiben erhalten.</p>
@@ -4246,7 +4343,7 @@ function viewCourse(c){
   const mine=myRounds().filter(r=>courseKey(r)===c.id && r.status==='done').length;
   return `<div class="stack">
     <div class="small muted">${esc(c.place||'')} · Par ${coursePar(c)}</div>
-    <button class="btn block" data-a="gmOpen" data-c="${esc(c.id)}" data-n="1">Greens für die GPS-Distanz setzen (${Array.from({length:c.holes.length},(_,i)=>greenOf(c.id,i+1)).filter(Boolean).length} von ${c.holes.length}) ›</button>
+    <div class="list"><button class="li" data-a="gmOpen" data-c="${esc(c.id)}"><div class="main"><div class="t">Greens bearbeiten</div><div class="s">${greenState(c)}</div></div><span class="chev">›</span></button></div>
     ${mine?`<button class="btn block" data-a="anaOpen" data-v="${c.id}">Meine Bilanz pro Loch (${mine} Runde${mine>1?'n':''}) ›</button>`:''}
     <div class="sc-wrap"><table class="sc">
       <thead><tr><th>Loch</th>${cols.map(x=>`<th>${x.t?x.l:x.k+1}</th>`).join('')}</tr></thead>
@@ -4304,7 +4401,7 @@ function copyAsk(){
   try{ navigator.clipboard.writeText(t).then(()=>toast('Auftrag kopiert. Jetzt bei Claude einfügen.'), ()=>toast('Kopieren ging nicht. Text oben markieren und kopieren.')); }
   catch(e){ toast('Kopieren ging nicht. Text oben markieren und kopieren.'); }
 }
-/* --- Startseite: Lochbild oben, darunter Platz und Abschlag wählen und direkt starten --- */
+/* --- Neue Runde unter «Spielen»: Platz und Abschlag wählen und direkt starten --- */
 function homePick(){
   const list=[]; const add=c=>{ if(c && !c.adhoc && c.tees && c.tees.length && !list.some(x=>x.id===c.id)) list.push(c); };
   if(S.quick) add(courseById(S.quick.course));
@@ -4331,20 +4428,12 @@ function viewHome(){
   const full18=done.map(r=>({r,s:rstats(r)})).filter(x=>x.s.complete && x.r.holes.length===18);
   const best=full18.length?Math.min(...full18.map(x=>x.s.strokes)):null;
   const aHole = a ? (()=>{ const i=ls('golfsc-hole-'+a.groupId); return a.holes[typeof i==='number'?Math.min(i,a.holes.length-1):0].n; })() : null;
-  const q = a ? null : homePick();
-  const picC = a ? a.courseId : q && q.c.id, picN = a ? aHole : q ? new Date().getDate() % q.c.holes.length + 1 : 1;   // jeden Tag ein anderes Loch
+  const hr=new Date().getHours(), greet = hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend';
   const top=`<div class="stage-top"><span class="spacer"></span>${syncPill()}<button class="pill ic" data-a="openBest" aria-label="Bestenliste">${TROPHY}</button>${themePill()}<button class="pill ic" data-a="openHelp" aria-label="Hilfe und Begriffe"><b>?</b></button>${mp?`<button class="hdr-who" data-a="who" aria-label="Profil wechseln, aktuell ${esc(mp.name)}">${avatar(mp,'pillav')}</button>`:''}</div>`;
-  const short=c=>c.name.replace(/\s+\d+\s*Loch$/,'');
-  const main = a ? `<div><h2>Deine Runde wartet</h2><p class="muted" style="margin:6px 0 0">${esc(a.courseName)} · ${g.length>1?g.length+' Spieler':'Tee '+esc(a.teeName)} · weiter auf Loch&nbsp;${aHole}</p></div>
-      <button class="btn primary big" data-a="tab" data-v="play">Runde fortsetzen</button>`
-    : q ? `<h2>Wo spielst du heute?</h2>
-      <div class="crs">${q.list.map(c=>`<button data-a="quickCourse" data-v="${esc(c.id)}" aria-pressed="${c.id===q.c.id}"><b>${esc(short(c))}</b><span>${c.holes.length} Loch, Par ${coursePar(c)}</span></button>`).join('')}</div>
-      <div class="tees"><span>Abschlag</span>${q.c.tees.map((t,k)=>`<button class="chip" data-a="quickTee" data-v="${k}" aria-pressed="${k===q.tee}">${esc(t.name)}</button>`).join('')}</div>
-      <button class="btn primary big" data-a="quickStart">Runde starten</button>
-      <div class="grid2"><button class="btn small" data-a="newRound">Anderer Platz</button><button class="btn small" data-a="quickOpts">Mitspieler, Optionen</button></div>`
-    : `<h2>Bereit für die nächste Runde?</h2><button class="btn primary big" data-a="newRound">Runde starten</button>`;
-  return `<section class="stage">${stagePic(picC, picN)}${top}</section>
-  <section class="deck">${main}
+  return `<section class="stage scene"><canvas id="hero-cv" aria-hidden="true"></canvas>
+    <div class="scene-txt"><h2>${greet}${mp?', '+esc(mp.name):''}</h2><p>Schön, dass du da bist.</p></div>${top}</section>
+  <section class="deck">
+    ${a?`<button class="run" data-a="tab" data-v="play"><div class="main"><b>Deine Runde läuft noch</b><span>${esc(a.courseName)} · ${g.length>1?g.length+' Spieler · ':''}weiter auf Loch&nbsp;${aHole}</span></div><span class="chev">›</span></button>`:''}
     ${done.length?`<div class="facts num">
       <div><b>${hcp.value==null?'–':dec(hcp.value)}</b><span>Handicap ${ht('hcpest')}</span></div>
       <div><b>${best??'–'}</b><span>Beste 18</span></div>
@@ -4356,7 +4445,114 @@ function viewHome(){
       <div class="list"><button class="li" data-a="openRound" data-v="${last.id}">
         <div class="main"><div class="t">${esc(last.courseName)}</div><div class="s">${fmtDate(last.date)} · Tee ${esc(last.teeName)} · ${last.holes.length} Loch</div></div>
         <div class="score-big num">${lst.strokes||'–'}<small>${fmtPar(lst.vs)}${last.ch!=null?' · '+lst.pts+' P':''}</small></div></button></div></div>`:''}
+    <div class="home-go">
+      ${a?'':`<button class="hub-btn" data-a="tab" data-v="play">${ICON.play}<b>Spielen</b><span>Neue Runde und alle bisherigen Runden</span></button>`}
+      <button class="hub-btn${a?' wide':''}" data-a="trainHub">${HUB_ICON.train}<b>Training</b><span>Übungsspiele für Putten, kurzes Spiel und Range</span></button>
+    </div>
   </section>`;
+}
+/* Gezeichnete Golfszene der Startseite: ohne Video, ohne Internet */
+let heroRAF=null;
+function startHero(){
+  if(heroRAF){ cancelAnimationFrame(heroRAF); heroRAF=null; }
+  const cv=document.getElementById('hero-cv'); if(!cv) return;
+  const ctx=cv.getContext('2d'); if(!ctx) return;
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W=0,H=0,dpr=1;
+  function fit(){ const r=cv.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1);
+    if(Math.round(r.width)!==W || Math.round(r.height)!==H){ W=Math.round(r.width); H=Math.round(r.height); cv.width=W*dpr; cv.height=H*dpr; } }
+  let seed=7; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  const trees=[]; for(let i=0;i<46;i++) trees.push({x:rnd(), r:.018+rnd()*.03, h:rnd(), d:rnd()});
+  const blades=[]; for(let i=0;i<70;i++) blades.push({x:rnd(), h:.05+rnd()*.07, p:rnd()*6.28, c:rnd()});
+  const clouds=[{x:.1,y:.12,s:1,v:.006},{x:.55,y:.07,s:.7,v:.004},{x:.85,y:.18,s:.85,v:.005}];
+  const T=9;                       // Länge eines Durchgangs in Sekunden
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  const lerp=(a,b,u)=>a+(b-a)*u;
+  const trail=[];
+  function cloud(x,y,s){ ctx.fillStyle='rgba(255,255,255,.85)';
+    [[0,0,1],[.9,-.35,.8],[1.8,0,.9],[.9,.15,1]].forEach(([dx,dy,r])=>{ ctx.beginPath(); ctx.arc(x+dx*H*.05*s,y+dy*H*.05*s,r*H*.055*s,0,7); ctx.fill(); }); }
+  function frame(now){
+    fit(); if(!W||!H){ heroRAF=requestAnimationFrame(frame); return; }
+    const t = still ? 2.1 : (now/1000)%T;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const hz=H*.50;
+    // Himmel und Sonne
+    let g=ctx.createLinearGradient(0,0,0,hz); g.addColorStop(0,'#8CC8EC'); g.addColorStop(.7,'#CFE7F0'); g.addColorStop(1,'#F8E6BE');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,hz+2);
+    const sx=W*.84, sy=hz-H*.17; g=ctx.createRadialGradient(sx,sy,0,sx,sy,H*.32);
+    g.addColorStop(0,'rgba(255,243,200,.95)'); g.addColorStop(.15,'rgba(255,233,170,.6)'); g.addColorStop(1,'rgba(255,233,170,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,hz+2);
+    ctx.fillStyle='#FFF6D8'; ctx.beginPath(); ctx.arc(sx,sy,H*.045,0,7); ctx.fill();
+    // Wolken
+    clouds.forEach(c=>{ const x=((c.x + (now/1000)*c.v*(still?0:1))%1.3-.15)*W; cloud(x,H*c.y,c.s); });
+    // Vögel
+    if(!still){ const bt=((now/1000)%14)/14; const bx=lerp(-.1,1.1,bt)*W, by=H*(.2+.03*Math.sin(bt*12));
+      ctx.strokeStyle='rgba(30,45,40,.55)'; ctx.lineWidth=1.4;
+      [[0,0],[18,6],[34,-3]].forEach(([dx,dy],k)=>{ const f=Math.sin(now/140+k)*3; ctx.beginPath(); ctx.moveTo(bx+dx-5,by+dy-f); ctx.quadraticCurveTo(bx+dx-2,by+dy-1,bx+dx,by+dy+1); ctx.quadraticCurveTo(bx+dx+2,by+dy-1,bx+dx+5,by+dy-f); ctx.stroke(); }); }
+    // Hügel in der Ferne
+    ctx.fillStyle='#9DB9A6'; ctx.beginPath(); ctx.moveTo(0,hz);
+    for(let x=0;x<=W;x+=8) ctx.lineTo(x, hz-H*.05-Math.sin(x/W*5+1)*H*.025-Math.sin(x/W*13)*H*.008); ctx.lineTo(W,hz); ctx.fill();
+    // Baumreihe
+    trees.forEach(tr=>{ const x=tr.x*W, r=tr.r*H*(1+tr.d*.4), y=hz-r*.55;
+      ctx.fillStyle=tr.d>.5?'#2F5D3E':'#3B6E49'; ctx.beginPath(); ctx.ellipse(x,y,r*.8,r*(1.1+tr.h*.6),0,0,7); ctx.fill(); });
+    // Rough
+    g=ctx.createLinearGradient(0,hz,0,H); g.addColorStop(0,'#5E9F5F'); g.addColorStop(1,'#3E7F45');
+    ctx.fillStyle=g; ctx.fillRect(0,hz,W,H-hz);
+    // Fairway in Perspektive mit Mähstreifen
+    const G={x:W*.67, y:hz+H*.085};
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(W*.02,H); ctx.bezierCurveTo(W*.18,H*.78, W*.48,hz+H*.13, G.x-W*.16,G.y+H*.01);
+    ctx.lineTo(G.x+W*.05,G.y+H*.012); ctx.bezierCurveTo(W*.66,hz+H*.2, W*.72,H*.78, W*.78,H); ctx.closePath();
+    ctx.fillStyle='#78BE6E'; ctx.fill(); ctx.clip();
+    for(let k=0;k<14;k++){ const y0=G.y+Math.pow(k/14,1.8)*(H-G.y), y1=G.y+Math.pow((k+1)/14,1.8)*(H-G.y);
+      if(k%2){ ctx.fillStyle='rgba(255,255,255,.07)'; ctx.fillRect(0,y0,W,y1-y0); } }
+    ctx.restore();
+    // Bunker und Green
+    ctx.fillStyle='#EBDDB4'; ctx.beginPath(); ctx.ellipse(G.x-W*.12,G.y+H*.025,W*.045,H*.014,-.1,0,7); ctx.fill();
+    ctx.fillStyle='#9AD58A'; ctx.beginPath(); ctx.ellipse(G.x,G.y,W*.1,H*.03,0,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(G.x-W*.02,G.y-H*.005,W*.06,H*.014,0,0,7); ctx.fill();
+    const cup={x:G.x+W*.025, y:G.y+H*.004};
+    ctx.fillStyle='#1E2B22'; ctx.beginPath(); ctx.ellipse(cup.x,cup.y,W*.006,H*.0045,0,0,7); ctx.fill();
+    // Ball: Abschlag, Flug, Aufsetzen, Rollen, Einlochen
+    const S={x:W*.2,y:H*.76}, L={x:G.x-W*.06,y:G.y+H*.006};
+    let bx=S.x, by=S.y, br=H*.02, gx=S.x, gy=S.y, vis=1, inFlight=false;
+    if(t<.9){ /* liegt auf dem Tee */ }
+    else if(t<4.1){ const u=(t-.9)/3.2, e=1-Math.pow(1-u,1.6);
+      gx=lerp(S.x,L.x,e); gy=lerp(S.y,L.y,Math.pow(e,.8));
+      bx=gx; by=gy-Math.sin(Math.PI*u)*H*.5*(1-.25*u); br=lerp(H*.02,H*.006,Math.pow(e,.7)); inFlight=true; }
+    else if(t<6.2){ const u=(t-4.1)/2.1, e=1-Math.pow(1-u,2.4);
+      gx=lerp(L.x,cup.x,e); gy=lerp(L.y,cup.y,e); const hop=Math.abs(Math.sin(u*Math.PI*3))*Math.pow(1-u,2)*H*.035;
+      bx=gx; by=gy-hop; br=H*.006; if(u>.93) vis=Math.max(0,1-(u-.93)/.07); }
+    else vis=0;
+    if(inFlight){ trail.push([bx,by]); if(trail.length>26) trail.shift(); } else if(trail.length) trail.shift();
+    if(t<.9) trail.length=0;
+    for(let i=1;i<trail.length;i++){ ctx.strokeStyle=`rgba(255,255,255,${i/trail.length*.55})`; ctx.lineWidth=Math.max(1.5,br*1.1*i/trail.length);
+      ctx.beginPath(); ctx.moveTo(trail[i-1][0],trail[i-1][1]); ctx.lineTo(trail[i][0],trail[i][1]); ctx.stroke(); }
+    // Fahne
+    const wind = t>5.9&&t<7.5 ? 1.8 : 1;
+    const px=cup.x, top=cup.y-H*.13;
+    ctx.strokeStyle='#F4F4F0'; ctx.lineWidth=Math.max(1.5,W*.003); ctx.beginPath(); ctx.moveTo(px,cup.y); ctx.lineTo(px,top); ctx.stroke();
+    ctx.fillStyle='#D8552F'; ctx.beginPath(); ctx.moveTo(px,top);
+    const fw=W*.055, fh=H*.045;
+    const wave=u=>Math.sin(now/180*wind - u*4)*fh*.14*u*(still?0:1);
+    for(let k=0;k<=10;k++){ const u=k/10; ctx.lineTo(px+u*fw, top+fh*.5*u+wave(u)); }
+    for(let k=10;k>=0;k--){ const u=k/10; ctx.lineTo(px+u*fw, top+fh-fh*.5*u+wave(u)); }
+    ctx.closePath(); ctx.fill();
+    // Ballschatten und Ball
+    if(vis>0){ ctx.fillStyle=`rgba(0,0,0,${.22*vis})`; ctx.beginPath(); ctx.ellipse(gx,gy+br*.4,br*1.1,br*.4,0,0,7); ctx.fill();
+      ctx.fillStyle=`rgba(255,255,255,${vis})`; ctx.beginPath(); ctx.arc(bx,by,br,0,7); ctx.fill();
+      ctx.fillStyle=`rgba(0,0,0,${.12*vis})`; ctx.beginPath(); ctx.arc(bx+br*.25,by+br*.25,br*.75,0,7); ctx.fill(); }
+    // Tee
+    if(t<.9){ ctx.fillStyle='#F2EBDD'; ctx.fillRect(S.x-H*.004,S.y+br*.6,H*.008,H*.02); }
+    // Gras im Vordergrund
+    blades.forEach(b=>{ const x=b.x*W, h=b.h*H, sway=Math.sin(now/900+b.p)*h*.18*(still?0:1);
+      ctx.strokeStyle=b.c>.5?'#2F6B37':'#3D7C41'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,H+2); ctx.quadraticCurveTo(x+sway*.4,H-h*.5,x+sway,H-h); ctx.stroke(); });
+    // Licht über alles
+    g=ctx.createLinearGradient(0,0,W,0); g.addColorStop(0,'rgba(255,240,200,0)'); g.addColorStop(1,'rgba(255,240,200,.12)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    if(!still) heroRAF=requestAnimationFrame(frame);
+  }
+  heroRAF=requestAnimationFrame(frame);
 }
 
 /* ---------- Aktionen ---------- */
@@ -4633,7 +4829,12 @@ document.addEventListener('click', e=>{
     case 'swingOpen': S.view={name:'swing'}; S.confirm=null; render(); window.scrollTo(0,0); break;
     case 'swHand': ls('golfsc-hand', v); render(); break;
     case 'gpsOn': gpsStart(); break;
-    case 'gmOpen': S.view={name:'greenMap', course:b.dataset.c, n:+b.dataset.n||1, k:'m', from:S.view}; render(); window.scrollTo(0,0); break;
+    case 'gmOpen': { const cid=b.dataset.c, gc=courseById(cid), gN=gc?gc.holes.length:18;
+      let gn=+b.dataset.n||0; if(!gn){ gn=1; while(gn<gN && greenSet(cid, gn)) gn++; if(greenSet(cid, gn)) gn=1; }   // beim ersten offenen Loch beginnen
+      const fb=Object.values(S.greens||{}).some(g=>g.course===cid && (g.f||g.b));
+      S.view={name:'greenMap', course:cid, n:gn, k:'m', fb, from:S.view}; render(); window.scrollTo(0,0); break; }
+    case 'gmFb': S.view={...S.view, fb:!S.view.fb, k:'m'}; softGm(); break;
+    case 'gmPic': { const hi=holeInfo(S.view.course, S.view.n||1), im=new Image(); im.src=hi.own||hi.pic; im.alt='Lochbild Loch '+(S.view.n||1); openZoom(im, S.view.course, S.view.n||1, ''); break; }
     case 'gmHole': { S.view={...S.view, n:+v, k:'m'}; gmCenterOnHole(S.view.course, +v); softGm(); break; }
     case 'gmPt': S.view={...S.view, k:v}; softGm(); break;
     case 'gmMode': S.view={...S.view, mode:v, hzA:null}; softGm(); break;
@@ -4652,6 +4853,8 @@ document.addEventListener('click', e=>{
     case 'gmSearch': gmSearch(); break;
     case 'gmGo': { const [la,lo]=v.split(',').map(Number); GM.z=17; Object.values(GM.imgs).forEach(i=>i.remove()); GM.imgs={}; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); gmDraw(); document.getElementById('gm')?.scrollIntoView({block:'center'}); break; }
     case 'gmClear': { const vv=S.view; gpsClear(vv.course, vv.n||1); softGm(); break; }
+    case 'gpsHide': ls('golfsc-gpshide', gpsHidden()?null:1); gpsCard.tried=false; render(); toast(gpsHidden()?'GPS-Anzeigen ausgeblendet':'GPS-Anzeigen eingeblendet'); break;
+    case 'stageClear': GM.tg=null; gmDraw(); break;
     case 'gpsOff': gpsStop(false); GPS.edit=false; gpsPaint(); break;
     case 'gpsEdit': { const el=document.getElementById('gps-box'); const key=el?el.dataset.c+'#'+el.dataset.n:''; GPS.edit = GPS.edit===key ? false : key; gpsPaint(); break; }
     case 'gpsSet': gpsSet(b.dataset.c, +b.dataset.n, v); break;
