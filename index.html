@@ -570,7 +570,7 @@ table.cmp-t td:first-child{white-space:normal;min-width:120px}
 /* Luftbild als Lochbild */
 .stage .gm{height:100%;border:0;border-radius:0} .stage .gm.off{pointer-events:none}
 .stage .gm-ctrl{left:14px;right:auto;top:72px;z-index:2} .stage .gm-ctrl button{border-radius:20px;border:0;background:#FFFFFF;color:#12291F;box-shadow:0 2px 10px rgba(18,41,31,.24)}
-.stage .gm-attr{bottom:26px;right:14px}
+.stage .gm-attr{bottom:26px;right:auto;left:14px}
 .stage.play.map{height:clamp(320px,52svh,520px)}
 .stage-hint{position:absolute;left:70px;top:74px;z-index:2;max-width:calc(100% - 84px)} .stage-hint:empty{display:none}
 .stage-hint span,.stage-hint button{display:block;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;font-weight:600;line-height:1.25;padding:9px 13px;border-radius:16px;text-align:left}
@@ -605,6 +605,12 @@ body.on-hole nav.tabs{display:none}
 .facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px;padding:4px 0}
 .facts b{display:block;font-size:24px;line-height:1.1;letter-spacing:-.02em} .facts span{font-size:13px;color:var(--muted)}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.counter .lo{font-size:21px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em;line-height:1.1}
+.hd .sub.solo{margin:0;font-size:16px;font-weight:600;color:var(--ink)}
+.gps-nums.far{min-width:0} .gps-nums.far>div{min-width:0} .gps-nums.far b{font-size:20px!important}
+.crs-hd{display:flex;align-items:center;gap:12px;padding:14px}
+.star{border:1px solid var(--edge);background:var(--surface2);border-radius:50%;width:48px;height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.star svg{width:24px;height:24px}
 .hd .sub{color:var(--muted);margin-top:4px}
 .hd-dist{text-align:right;flex:0 0 auto} .hd-dist b{display:block;font-size:38px;line-height:1;letter-spacing:-.02em;color:var(--accent)} .hd-dist span{font-size:13px;color:var(--muted)}
 .erow{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px;align-items:center}
@@ -726,7 +732,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.44', APP_DATE = '28.12.2026';
+const APP_VERSION = '3.46', APP_DATE = '28.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -2003,9 +2009,9 @@ const HELP_FUNCS=[
   ['Analyse nach der Runde', 'Nach dem Abschliessen zeigt die App eine kurze Analyse: wie die Runde im Vergleich zu deinen früheren Runden lief (auf demselben Platz, sobald es dort zwei gibt), was gut lief, was Schläge gekostet hat, die besten und teuersten Löcher und einen Hinweis fürs Training. Du findest sie auch später in jeder Runde unter den Kennzahlen.'],
   ['Runde nachträglich ändern', 'Öffne eine abgeschlossene Runde und tippe auf «Platz, Datum und Handicap ändern». Dort wählst du einen gespeicherten Platz oder trägst einen anderen Namen ein, dazu Abschlag, Datum, HCP-Index, Course Rating und Slope. Platz und Datum gelten für den ganzen Flight. Die Spielvorgabe wird neu berechnet.'],
   ['Darstellung', 'Mit dem Sonnen-Knopf oben wechselst du zwischen Standard (dunkelgrün), Hell für die Sonne und Dunkel für den Abend. Die Wahl gilt für dieses Gerät und steht auch unter «Sicherung und Daten».'],
-  ['GPS-Distanz zum Green', 'Die App zeigt dir während der Runde neben der Lochnummer, wie weit es von dir bis zur Mitte des Greens ist. Dafür muss sie wissen, wo das Green liegt. Du setzt es pro Loch einmal, danach gilt es für alle Runden und alle Spieler. Am einfachsten geht das zu Hause: unter «Plätze» beim Platz auf «Greens bearbeiten», dann auf dem Luftbild von swisstopo auf die Mitte des Greens tippen. Die App springt zum nächsten Loch. Ein gesetztes Green änderst du, indem du das Loch wählst und neu tippst. Anfang und Ende sind freiwillig, damit siehst du auch die Distanz bis vorne und hinten. Auf dem Platz geht es über «Hier setzen» unter dem Loch. Ohne gesetzte Greens läuft alles andere normal.'],
+  ['GPS-Distanz zum Green', 'Die App zeigt dir während der Runde neben der Lochnummer, wie weit es von dir bis zur Mitte des Greens ist. Bei Moossee und Wylihof sind alle Greens schon eingetragen, mit Anfang, Mitte und Ende. Die Umrisse stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende, Lizenz ODbL) und vom Luftbild. Liegt ein Green daneben, setzt du es selbst, deine Punkte gehen immer vor. Bei anderen Plätzen setzt du es pro Loch einmal, danach gilt es für alle Runden und alle Spieler. Am einfachsten geht das zu Hause: unter «Plätze» beim Platz auf «Greens bearbeiten», dann auf dem Luftbild von swisstopo auf die Mitte des Greens tippen. Die App springt zum nächsten Loch. Ein gesetztes Green änderst du, indem du das Loch wählst und neu tippst. Anfang und Ende sind freiwillig, damit siehst du auch die Distanz bis vorne und hinten. Auf dem Platz geht es über «Hier setzen» unter dem Loch. Ohne gesetzte Greens läuft alles andere normal.'],
   ['GPS ausblenden', 'Mit dem runden Zielkreuz oben auf der Lochseite blendest du alle GPS-Anzeigen und GPS-Knöpfe aus, und die App fragt den Standort nicht mehr ab. Nochmals antippen holt alles zurück. Die App merkt sich deine Wahl auf diesem Gerät.'],
-  ['Luftbild bei Moossee 6 Loch', 'Hier zeigt die App bei jedem Loch das Luftbild. Tippe beim ersten Mal auf die Mitte des Greens und dann auf den Abschlag, das wird gespeichert. Danach misst jeder Tipp auf das Bild die Distanz zu diesem Ziel und von dort bis zum Green. Mit eingeschaltetem GPS misst die App von deinem Standort aus. Korrigieren kannst du die Punkte unter «Plätze» bei «Greens bearbeiten». Das Luftbild braucht Empfang.'],
+  ['Luftbild bei Moossee 6 Loch', 'Hier zeigt die App bei jedem Loch das Luftbild. Green und Abschlag sind schon eingetragen. Jeder Tipp auf das Bild misst die Distanz zu diesem Ziel und von dort bis zum Green. Mit eingeschaltetem GPS misst die App von deinem Standort aus. Korrigieren kannst du die Punkte unter «Plätze» bei «Greens bearbeiten». Das Luftbild braucht Empfang.'],
   ['Hindernisse', 'Auf dem Luftbild wählst du «Hindernisse», dann Bunker, Wasser oder Aus. Tippe auf den Anfang und das Ende. Während der Runde zeigt die GPS-Karte, wie weit es bis zum Hindernis ist und wie weit bis drüber. Angezeigt werden nur Hindernisse zwischen dir und dem Green.'],
   ['Schlaglänge messen', 'In der GPS-Karte auf «Schlag messen» tippen, wenn du beim Ball stehst, den Schläger wählen und beim nächsten Ball «Ball hier» tippen. «Weiter» misst gleich den nächsten Schlag. Die Längen landen in der Runde und beim Schläger im Bag. Dort kannst du sie als Distanz übernehmen. GPS misst die ganze Länge mit Rollen.'],
   ['Trackman einlesen', 'Unter «Bag» auf «Schläge einlesen». Du wählst eine CSV-Datei oder fügst den Text aus der Trackman-App ein. Doppelte Schläge lässt die App aus. Beim Schläger siehst du danach Carry, Total und, wenn die Seite dabei ist, deine Streuung. Sehr kurze Fehlschläge (unter 60 % des mittleren Carry) zählen nicht mit. Mit einem Tipp übernimmst du die Spanne als Distanz. Schläger mit Trackman-Daten haben im Bag ein kleines Zeichen vor der Distanz.'],
@@ -2015,7 +2021,7 @@ const HELP_FUNCS=[
   ['Lochanalyse', 'Zeigt für jeden Platz und jedes Loch, wie du es bisher gespielt hast: Durchschnitt, beste und schlechteste Ergebnisse, Fairways, Greens, Putts und jede einzelne Runde. Während einer Runde erscheint unter dem Loch deine Bilanz, falls du es schon einmal gespielt hast.'],
   ['Runden vergleichen', 'Zwei Runden nebeneinander, auch von anderen Spielern. Die Tabelle markiert den besseren Wert grün, darunter folgt der Vergleich Loch für Loch.'],
   ['Bag', 'Erst stellst du deinen Bag zusammen (welche Schläger du dabei hast), dann trägst du pro Schläger ein, wie weit du ihn schlägst und wann du ihn nimmst. Die Übersicht zeigt Lücken zwischen deinen Schlägern.'],
-  ['Plätze', 'Alle Plätze mit Par, Hcp und Längen pro Abschlag, dazu Course Rating und Slope. Lochbilder lassen sich vergrössern. Einen neuen Platz kannst du selbst erfassen.'],
+  ['Plätze', 'Oben wählst du den Platz aus der Liste oder tippst auf einen Favoriten. Mit dem Stern nimmst du einen Platz in die Favoriten auf oder wieder heraus. Die Favoriten gelten für dein Profil auf diesem Gerät. «Platz ansehen» zeigt Par, Hcp und Längen pro Abschlag, dazu Course Rating und Slope. Lochbilder lassen sich vergrössern. Einen neuen Platz kannst du selbst erfassen.'],
   ['Speichern und Sicherung', 'Jede Eingabe wird sofort auf dem Handy gespeichert. Auf der Website wird zusätzlich alles in der Online-Sicherung abgelegt, geschützt mit deinem eigenen Passwort. Die Wolke oben zeigt den Stand: ✓ heisst gesichert, «offen» heisst, es wird nachgeholt, sobald du wieder Empfang hast.'],
   ['App aufs Handy', 'Öffne die Website auf dem Handy und wähle im Browser-Menü «Zum Home-Bildschirm» (iPhone: Teilen-Symbol). Dann startet die App wie jede andere und funktioniert auf dem Platz auch ohne Empfang.']
 ];
@@ -2740,7 +2746,7 @@ const gpsHidden = () => !!ls('golfsc-gpshide');
 function stagePic(courseId, n, teeName){
   if(MAP_COURSES.includes(courseId)){ const off=gpsHidden();
     return `<div class="gm ${off?'off':''}" id="gm" data-stage="1" data-c="${esc(courseId)}" data-n="${n}" aria-label="Luftbild von Loch ${n}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
-      ${off?'':`<div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button></div><div class="stage-hint" id="stage-hint"></div>`}<div class="gm-attr">© swisstopo</div>`; }
+      ${off?'':`<div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button></div><div class="stage-hint" id="stage-hint"></div>`}<div class="gm-attr">© swisstopo, © OpenStreetMap</div>`; }
   const x=holeInfo(courseId, n), src=x.own||x.pic; if(!src) return '';
   const geo=x.pic && holeGeo(courseId,n);
   return `<button class="stage-pic tab" data-a="zoomPic" data-c="${esc(courseId)}" data-n="${n}" data-t="${esc(teeName||'')}" aria-label="Lochbild von Loch ${n} gross anzeigen${geo?' und Distanzen messen':''}"><img src="${src}" alt="Lochbild Loch ${n}"></button>`;
@@ -2766,8 +2772,9 @@ function distHead(cid, n){
   const sub=[k!=='f'&&P.f?`${d('f')} vorne`:'', k!=='b'&&P.b?`${d('b')} hinten`:''].filter(Boolean).join(', ') || {m:'Mitte Green',f:'Anfang Green',b:'Ende Green'}[k];
   return `<b class="num">${main} m</b><span class="num">${sub}</span>`;
 }
-function holeTop(h, lenTxt, cid, extra){
-  return `<div class="hd"><div><h2>Loch ${h.n}</h2><div class="sub num">Par ${h.par}${lenTxt==='–'?'':` · ${lenTxt} m`} · Hcp ${h.hcp}</div></div>
+/* solo: Einzelrunde, dort steht die Lochnummer direkt über der Schlagzahl */
+function holeTop(h, lenTxt, cid, extra, solo){
+  return `<div class="hd"><div>${solo?'':`<h2>Loch ${h.n}</h2>`}<div class="sub num ${solo?'solo':''}">Par ${h.par}${lenTxt==='–'?'':` · ${lenTxt} m`} · Hcp ${h.hcp}</div></div>
       <div class="hd-dist" id="hd-dist" data-c="${esc(cid)}" data-n="${h.n}">${distHead(cid, h.n)}</div></div>${extra||''}
     <div id="meas-live"></div>`;
 }
@@ -2810,7 +2817,31 @@ function roundWarn(r){
    Die Position kommt vom Handy (Geolocation), es wird nichts an andere Dienste geschickt. */
 const GPS={on:false, watch:null, pos:null, err:null, edit:false};
 const gpsId = (cid, n) => 'gps-'+String(cid).replace(/[^A-Za-z0-9_-]/g,'').slice(0,50)+'-'+n;
-const greenOf = (cid, n) => (S.greens||{})[gpsId(cid, n)] || null;
+/* Mitgelieferte Greens je Schleife und Loch: [Anfang, Mitte, Ende] als [Breite, Länge], beim Moossee 6 Loch dazu der Abschlag.
+   Umrisse aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Wylihof Rot vom Luftbild (SWISSIMAGE) abgelesen.
+   Selbst gesetzte Punkte gehen immer vor. */
+const GREENS0={"m18":[[[47.026202,7.467191],[47.026054,7.467258],[47.025918,7.467319]],[[47.02423,7.471868],[47.024197,7.471938],[47.024161,7.472015]],[[47.019809,7.470242],[47.019672,7.470386],[47.019561,7.470502]],[[47.017056,7.471608],[47.016963,7.471687],[47.016842,7.47179]],[[47.015715,7.466888],[47.015701,7.466715],[47.015692,7.4666]],[[47.018459,7.469973],[47.018584,7.470064],[47.018704,7.470152]],[[47.022542,7.468589],[47.02261,7.468629],[47.022681,7.468671]],[[47.02553,7.465626],[47.025619,7.465542],[47.025701,7.465465]],[[47.026766,7.463872],[47.026813,7.463815],[47.0269,7.463709]],[[47.023093,7.467292],[47.023002,7.467452],[47.022911,7.467611]],[[47.020212,7.466795],[47.020113,7.466875],[47.020018,7.466952]],[[47.018007,7.467898],[47.017901,7.467893],[47.017831,7.46789]],[[47.01571,7.465967],[47.015608,7.465928],[47.015471,7.465875]],[[47.015265,7.472192],[47.015208,7.472419],[47.015156,7.472628]],[[47.018542,7.471006],[47.018582,7.470884],[47.018643,7.470698]],[[47.023408,7.47186],[47.02351,7.471971],[47.023645,7.472119]],[[47.024337,7.46903],[47.02437,7.468857],[47.024406,7.468668]],[[47.027054,7.464628],[47.027146,7.464469],[47.027233,7.464319]]],"m9":[[[47.028328,7.453293],[47.02837,7.453216],[47.028418,7.453128]],[[47.028183,7.449086],[47.02818,7.44885],[47.028178,7.448655]],[[47.027506,7.451916],[47.027471,7.452112],[47.027435,7.452314]],[[47.024931,7.450166],[47.024877,7.449982],[47.024825,7.449803]],[[47.025728,7.450878],[47.025755,7.450948],[47.025805,7.451079]],[[47.027189,7.448328],[47.027163,7.448085],[47.02714,7.447873]],[[47.02886,7.451334],[47.028748,7.451423],[47.028659,7.451494]],[[47.028663,7.454117],[47.028613,7.454301],[47.028565,7.454475]],[[47.028705,7.458744],[47.028702,7.458964],[47.0287,7.459161]]],"m6":[[[47.024212,7.464488],[47.024152,7.464611],[47.024091,7.464735],[47.024901,7.463086]],[[47.025056,7.46227],[47.025122,7.462189],[47.025197,7.462097],[47.024488,7.462968]],[[47.026039,7.460029],[47.026041,7.459896],[47.026043,7.459751],[47.026017,7.461714]],[[47.025877,7.458774],[47.025795,7.458691],[47.025706,7.458602],[47.026612,7.459513]],[[47.025492,7.460529],[47.025497,7.460726],[47.025502,7.460919],[47.025442,7.458714]],[[47.025655,7.461527],[47.025708,7.461575],[47.025771,7.461633],[47.024939,7.460868]]],"wyG":[[[47.227257,7.595798],[47.227363,7.595966],[47.22746,7.59612]],[[47.228848,7.599902],[47.228891,7.60008],[47.228933,7.600251]],[[47.227692,7.598249],[47.227634,7.598121],[47.227575,7.597989]],[[47.225842,7.602728],[47.225795,7.602904],[47.225758,7.603041]],[[47.226055,7.605143],[47.226121,7.605319],[47.226187,7.605495]],[[47.227263,7.599886],[47.227296,7.599688],[47.227329,7.599495]],[[47.22927,7.601293],[47.229389,7.601358],[47.229506,7.601422]],[[47.228223,7.595589],[47.228165,7.59543],[47.22811,7.595278]],[[47.227459,7.591437],[47.227402,7.591251],[47.227348,7.591074]]],"wyB":[[[47.229091,7.594706],[47.229187,7.59489],[47.229281,7.59507]],[[47.23018,7.60077],[47.230196,7.600951],[47.230213,7.601142]],[[47.229842,7.60505],[47.229774,7.605173],[47.229708,7.605293]],[[47.229941,7.602624],[47.229977,7.60246],[47.230016,7.602283]],[[47.226262,7.606479],[47.226172,7.606677],[47.226089,7.606859]],[[47.223773,7.60339],[47.223659,7.603332],[47.223546,7.603275]],[[47.224827,7.602938],[47.224952,7.602966],[47.225052,7.602988]],[[47.22623,7.597437],[47.226272,7.597205],[47.22631,7.596995]],[[47.225277,7.592329],[47.225221,7.59215],[47.225166,7.591973]]],"wyR":[[[47.220886,7.590442],[47.22077,7.590366],[47.220645,7.590284]],[[47.223425,7.589131],[47.22359,7.589104],[47.223715,7.589083]],[[47.225579,7.587601],[47.225712,7.587547],[47.225843,7.587494]],[[47.221811,7.588361],[47.221667,7.588402],[47.221494,7.588451]],[[47.221736,7.586751],[47.221804,7.586654],[47.221899,7.586518]],[[47.220651,7.588462],[47.22059,7.588602],[47.220518,7.588767]],[[47.222367,7.594595],[47.222503,7.594595],[47.222612,7.594594]],[[47.221985,7.592936],[47.221867,7.592739],[47.221765,7.592568]],[[47.224292,7.591808],[47.224399,7.591775],[47.224477,7.59175]]]};
+const GREEN_LOOPS={moossee18:['m18'], moossee9:['m9'], moossee6:['m6'], wylihofgb:['wyG','wyB'], wylihofrg:['wyR','wyG'], wylihofbr:['wyB','wyR']};
+function greenAuto(cid, n){
+  const L=GREEN_LOOPS[cid], p=L && [].concat(...L.map(k=>GREENS0[k]))[n-1]; if(!p) return null;
+  return {kind:'green', course:cid, n, f:p[0], m:p[1], b:p[2], ...(p[3]?{tee:p[3]}:{}), auto:true};
+}
+const greenOwn = (cid, n) => { const g=(S.greens||{})[gpsId(cid, n)]; return !!(g && !g.auto && (g.f||g.m||g.b)); };
+function greenOf(cid, n){
+  const g=(S.greens||{})[gpsId(cid, n)]||null, a=greenAuto(cid, n);
+  if(!a || !g) return g||a;
+  return g.f||g.m||g.b ? {...(a.tee?{tee:a.tee}:{}), ...g} : {...a, ...g};
+}
+function greensFor(cid){
+  const own=Object.values(S.greens||{}).filter(g=>g.course===cid).map(g=>g.n), L=GREEN_LOOPS[cid], N=L?[].concat(...L.map(k=>GREENS0[k])).length:0;
+  return [...new Set([...own, ...Array.from({length:N},(_,i)=>i+1)])].map(n=>greenOf(cid, n)).filter(Boolean);
+}
+/* Vor dem Ändern: Wer die Mitte selbst setzt, ersetzt das mitgelieferte Green ganz, sonst blieben Anfang und Ende am alten Ort. */
+function greenEdit(cid, n, k){
+  const g={...(greenOf(cid, n)||{})};
+  if(g.auto && (k==='f'||k==='m'||k==='b')){ if(k==='m'){ delete g.f; delete g.b; } delete g.auto; }
+  return g;
+}
 function geoDist(a, b){
   if(!a || !b) return null;
   const R=6371000, rad=x=>x*Math.PI/180, dLa=rad(b[0]-a[0]), dLo=rad(b[1]-a[1]);
@@ -2838,14 +2869,14 @@ function gpsStop(keep){
 function gpsSet(cid, n, k){
   if(!GPS.pos){ toast('Noch kein GPS-Signal.'); return; }
   if(GPS.pos.acc>20){ toast(`GPS noch ungenau (± ${Math.round(GPS.pos.acc)} m). Warte ein paar Sekunden.`); return; }
-  const id=gpsId(cid, n), cur=greenOf(cid, n)||{kind:'green', course:cid, n};
+  const id=gpsId(cid, n), cur=greenEdit(cid, n, k);
   const doc={...cur, kind:'green', course:cid, n, [k]:[+GPS.pos.lat.toFixed(6), +GPS.pos.lon.toFixed(6)], _t:Date.now()}; delete doc.id;
   S.greens ||= {}; S.greens[id]={...doc, id}; GPS.edit=cid+'#'+n;
   store.save('courses/'+id, doc, 0);
   toast({f:'Anfang',m:'Mitte',b:'Ende'}[k]+' des Greens gespeichert'); gpsPaint();
 }
 function gpsClear(cid, n){
-  const id=gpsId(cid, n); if(S.greens) delete S.greens[id]; store.save('courses/'+id, null, 0); GPS.edit=false; toast('Green-Punkte gelöscht'); gpsPaint();
+  const id=gpsId(cid, n); if(S.greens) delete S.greens[id]; store.save('courses/'+id, null, 0); GPS.edit=false; toast(greenAuto(cid, n)?'Green zurückgesetzt':'Green-Punkte gelöscht'); gpsPaint();
 }
 
 /* Schlag messen: beim Ball «Start» tippen, beim nächsten Ball «Ball liegt hier». Gespeichert in der Runde (r.shots)
@@ -2908,7 +2939,7 @@ function gpsInner(cid, n, rid){
       <div><span>Ende</span><b>${d('b')??'–'}</b></div></div>
       ${far?`<p class="small muted" style="margin:0">Du bist ${dec(d('m')/1000,1)} km von diesem Green entfernt.</p>`:''}` : '';
   const setBtns = `<div class="gps-set"><span class="small">Stell dich auf den Punkt und tippe:</span><div class="grid3">${[['f','Anfang'],['m','Mitte'],['b','Ende']].map(([k,l])=>`<button class="btn small ${g&&g[k]?'':'primary'}" data-a="gpsSet" data-v="${k}" data-c="${esc(cid)}" data-n="${n}" ${GPS.pos?'':'disabled'}>${g&&g[k]?'✓ ':''}${l}</button>`).join('')}</div>
-      ${any?`<button class="btn ghost small" data-a="gpsClear" data-c="${esc(cid)}" data-n="${n}">Punkte dieses Lochs löschen</button>`:''}</div>`;
+      ${any&&(greenOwn(cid,n)||!greenAuto(cid,n))?`<button class="btn ghost small" data-a="gpsClear" data-c="${esc(cid)}" data-n="${n}">${greenAuto(cid,n)?'Wieder das mitgelieferte Green nehmen':'Punkte dieses Lochs löschen'}</button>`:''}</div>`;
   return `<div class="gps-top"><b>GPS-Distanz zum Green</b><button class="btn ghost small" data-a="gpsOff">Aus</button></div>
     ${head}
     ${any ? nums : '<p class="small" style="margin:0">Das Green dieses Lochs ist noch nicht gesetzt. Stell dich in die Mitte des Greens und tippe auf «Mitte», das genügt. Anfang und Ende sind freiwillig.</p>'}
@@ -2922,13 +2953,13 @@ function gpsInner(cid, n, rid){
    Ziehen verschiebt, + und − oder zwei Finger zoomen, Antippen setzt den gewählten Punkt des gewählten Lochs. */
 const GM_TILE = (z,x,y) => `https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/${z}/${x}/${y}.jpeg`;
 const GM_MAX=19, GM_MIN=7;
-const GM_HOME={moossee6:[47.0215,7.4815], moossee18:[47.0215,7.4815], moossee9:[47.0215,7.4815], wylihofgb:[47.2105,7.6045], wylihofrg:[47.2105,7.6045], wylihofbr:[47.2105,7.6045]};
+const GM_HOME={moossee6:[47.0253,7.4615], moossee18:[47.0212,7.4687], moossee9:[47.0272,7.4524], wylihofgb:[47.2277,7.6000], wylihofrg:[47.2252,7.5950], wylihofbr:[47.2252,7.5970]};
 const GM={z:17, cx:0, cy:0, imgs:{}, ptr:{}, moved:0, pinch:null};
 const gmW = z => 256*Math.pow(2,z);
 const ll2px = (lat, lon, z) => { const W=gmW(z), s=Math.sin(lat*Math.PI/180); return [(lon+180)/360*W, (0.5 - Math.log((1+s)/(1-s))/(4*Math.PI))*W]; };
 const px2ll = (x, y, z) => { const W=gmW(z), lon=x/W*360-180, n=Math.PI-2*Math.PI*y/W; return [180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))), lon]; };
 function gmCenterFor(cid){
-  const pts=Object.values(S.greens||{}).filter(g=>g.course===cid).map(g=>greenPts(g).m||greenPts(g).f||greenPts(g).b).filter(Boolean);
+  const pts=greensFor(cid).map(g=>greenPts(g).m||greenPts(g).f||greenPts(g).b).filter(Boolean);
   if(pts.length) return [sum(pts.map(p=>p[0]))/pts.length, sum(pts.map(p=>p[1]))/pts.length];
   return GM_HOME[cid] || (GPS.pos ? [GPS.pos.lat, GPS.pos.lon] : [46.95, 7.45]);
 }
@@ -2942,7 +2973,7 @@ function viewHoleMap(v){
     <div class="strip gm-strip" role="tablist" aria-label="Löcher">${r.holes.map(x=>{ const k=(r.shots||[]).filter(s=>s.n===x.n).length; return `<button data-a="hmHole" data-v="${x.n}" aria-current="${x.n===n}"><span class="n">${x.n}</span><span class="v">${k?k+'×':x.s??'·'}</span></button>`; }).join('')}</div>
     <div class="row"><b style="flex:1">Loch ${n} · Par ${h.par}</b><span class="score-big num">${h.up?'X':h.s??'–'}<small>${h.s!=null?fmtPar(h.s-h.par):''}${h.p!=null?' · '+h.p+' Putts':''}</small></span></div>
     <div class="gm-wrap"><div class="gm hm" id="gm" data-c="${esc(v.course)}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
-      <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button></div><div class="gm-attr">© swisstopo</div></div>
+      <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button></div><div class="gm-attr">© swisstopo, © OpenStreetMap</div></div>
     ${shots.length?`<div class="list">${shots.map((x,i)=>`<div class="li"><span class="gm-shot inl">${i+1}</span><div class="main"><div class="t">${Math.round(x.d)} m${x.club?' · '+esc(clubName(x.club)):''}</div></div>${r.status==='done'?`<button class="btn ghost small" data-a="shotDel" data-r="${r.id}" data-v="${(r.shots||[]).indexOf(x)}">Löschen</button>`:''}</div>`).join('')}</div>`
       :`<p class="small muted" style="margin:0">Auf diesem Loch wurden keine Schläge gemessen. Während der Runde misst du sie in der GPS-Karte mit «Schlag messen».</p>`}
     ${!g?`<p class="small muted" style="margin:0">Das Green dieses Lochs ist noch nicht gesetzt.</p>`:''}
@@ -2954,7 +2985,7 @@ function viewGreenMap(v){
   const cnt=Array.from({length:n},(_,i)=>greenSet(v.course,i+1)).filter(Boolean).length;
   const info=holeInfo(v.course, hole), pic=info.own||info.pic, tees=MAP_COURSES.includes(v.course);
   return `<div class="stack" style="gap:10px">
-    <p class="small muted" style="margin:0">Damit zeigt dir die App auf der Runde, wie weit es noch bis zum Green ist. Pro Loch einmal auf die Mitte des Greens tippen genügt. ${cnt} von ${n} gesetzt.</p>
+    <p class="small muted" style="margin:0">Damit zeigt dir die App auf der Runde, wie weit es noch bis zum Green ist. ${greenAuto(v.course,1)?'Die Greens dieses Platzes sind schon eingetragen. Liegt eines daneben, wähle das Loch und tippe auf die richtige Stelle.':`Pro Loch einmal auf die Mitte des Greens tippen genügt. ${cnt} von ${n} gesetzt.`}</p>
     <div class="strip gm-strip" role="tablist" aria-label="Löcher">${Array.from({length:n},(_,i)=>{ const ok=greenSet(v.course,i+1); return `<button data-a="gmHole" data-v="${i+1}" aria-current="${i+1===hole}"><span class="n">${i+1}</span><span class="v">${ok?'✓':'·'}</span></button>`; }).join('')}</div>
     <div class="seg">${[['green','Green'],['hz','Hindernisse']].map(([kk,l])=>`<button data-a="gmMode" data-v="${kk}" aria-pressed="${(v.mode||'green')===kk}">${l}</button>`).join('')}</div>
     ${v.mode==='hz' ? `<div class="seg">${HZ_TYPES.map(([kk,l])=>`<button data-a="gmHzT" data-v="${kk}" aria-pressed="${(v.hzT||'bunker')===kk}">${l}</button>`).join('')}</div>
@@ -2964,13 +2995,13 @@ function viewGreenMap(v){
     <div class="gm-wrap">
       <div class="gm" id="gm" data-c="${esc(v.course)}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
       <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button><button data-a="gmMe" aria-label="Zu meinem Standort">◎</button></div>
-      <div class="gm-attr">© swisstopo</div>
+      <div class="gm-attr">© swisstopo, © OpenStreetMap</div>
     </div>
     <div class="row" style="gap:8px"><input class="in" id="gm-q" placeholder="Ort suchen, z. B. Golf Moossee" style="flex:1"><button class="btn" data-a="gmSearch">Suchen</button></div>
     <div id="gm-res"></div>
     ${hz?'':`<label class="switch"><input type="checkbox" data-a="gmFb" ${v.fb?'checked':''}><span>Auch Anfang und Ende setzen<br><span class="small muted">Freiwillig. Du siehst dann zusätzlich, wie weit es bis vorne und hinten ist.</span></span></label>`}
     ${v.mode==='hz' && g && (g.hz||[]).length ? `<div class="list">${g.hz.map((x,i)=>`<div class="li"><span class="gm-hz ${x.t} inl">${i+1}</span><div class="main"><div class="t">${hzName(x.t)}</div><div class="s">${x.b?Math.round(geoDist(x.a,x.b))+' m lang':''}</div></div><button class="btn ghost small" data-a="gmHzDel" data-v="${i}">Löschen</button></div>`).join('')}</div>`:''}
-    ${v.mode!=='hz' && g&&(g.f||g.m||g.b)?`<button class="btn ghost small" data-a="gmClear" style="align-self:flex-start">Green-Punkte von Loch ${hole} löschen</button>`:''}
+    ${v.mode!=='hz' && g&&(g.f||g.m||g.b)&&(greenOwn(v.course,hole)||!greenAuto(v.course,hole))?`<button class="btn ghost small" data-a="gmClear" style="align-self:flex-start">${greenAuto(v.course,hole)?`Loch ${hole}: wieder das mitgelieferte Green nehmen`:`Green-Punkte von Loch ${hole} löschen`}</button>`:''}
   </div>`;
 }
 /* ---------- Luftbild als Lochbild mit Messung ----------
@@ -2994,7 +3025,7 @@ function stageFit(){
 function stageTap(lat, lon){
   const i=stageInfo(); if(!i || gpsHidden()) return; const p=[+lat.toFixed(6), +lon.toFixed(6)];
   const k = !i.green ? 'm' : !i.from ? 'tee' : null;
-  if(k){ const id=gpsId(i.cid, i.n), doc={...(i.g||{}), kind:'green', course:i.cid, n:i.n, [k]:p, _t:Date.now()}; delete doc.id;
+  if(k){ const id=gpsId(i.cid, i.n), doc={...greenEdit(i.cid, i.n, k), kind:'green', course:i.cid, n:i.n, [k]:p, _t:Date.now()}; delete doc.id;
     S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0); toast(k==='m'?'Green gesetzt':'Abschlag gesetzt'); gpsPaint(); return; }
   GM.tg={key:i.key, p}; gmDraw();
 }
@@ -3033,7 +3064,7 @@ function gmOverlay(x0, y0, w, h, z){
   const P = p => { const [px,py]=ll2px(p[0],p[1],z); return [px-x0, py-y0]; };
   const vis = ([sx,sy]) => sx>-30 && sy>-30 && sx<w+30 && sy<h+30;
   const hm = v.name==='holeMap', editHz = v.name==='greenMap' && v.mode==='hz';
-  Object.values(S.greens||{}).filter(g=>g.course===cid).forEach(g=>{
+  greensFor(cid).forEach(g=>{
     const G=greenPts(g);
     if(g.n===hole) (g.hz||[]).forEach((x,i)=>{ const a=P(x.a), b=x.b?P(x.b):null;
       if(b) svg.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="hz-l ${x.t}"/>`);
@@ -3098,7 +3129,7 @@ function gmSetPoint(lat, lon){
     const doc={...cur, kind:'green', course:v.course, n, hz:[...(cur.hz||[]), {t:v.hzT||'bunker', a:v.hzA, b:p}], _t:Date.now()}; delete doc.id;
     S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0);
     S.view={...v, hzA:null}; toast(hzName(v.hzT||'bunker')+' gespeichert'); softGm(); return; }
-  const k=v.k||'m', n=v.n||1, id=gpsId(v.course, n), cur=greenOf(v.course, n)||{}, had=!!cur[k];
+  const k=v.k||'m', n=v.n||1, id=gpsId(v.course, n), had=!!(greenOf(v.course, n)||{})[k], cur=greenEdit(v.course, n, k);
   const doc={...cur, kind:'green', course:v.course, n, [k]:[+lat.toFixed(6), +lon.toFixed(6)], _t:Date.now()}; delete doc.id;
   S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0);
   toast(`Loch ${n}: ${{f:'Anfang',m:'Mitte',b:'Ende',tee:'Abschlag'}[k]} ${had?'geändert':'gesetzt'}`);
@@ -3163,11 +3194,11 @@ function viewHole(r){
   const st=rstats(r), last = i===r.holes.length-1, cid=courseKey(r);
   return `${holeStage(r.courseId, h.n, r.teeName, `<b>${st.played?fmtPar(st.vs):'–'}</b>${r.ch!=null?`<small>${st.pts} ${ptsWord(st.pts)}</small>`:''}`, r.id)}
   <section class="deck" aria-label="Loch ${h.n}">${roundWarn(r)}${editBar([r])}
-    ${holeTop(h, h.len||'–', cid, recText(h, st.rec[i], r.ch))}
+    ${holeTop(h, h.len||'–', cid, recText(h, st.rec[i], r.ch), true)}
     ${r.adhocCourse?parEdit(h):''}
     <div class="counter">
       <button data-a="s-" data-p="0" aria-label="Ein Schlag weniger">−</button>
-      <div class="val num">${h.up?'X':h.s??'–'}<span class="rel">${scoreText(h)}</span></div>
+      <div class="val num"><h2 class="lo">Loch ${h.n}</h2>${h.up?'X':h.s??'–'}<span class="rel">${scoreText(h)}</span></div>
       <button data-a="s+" data-p="0" aria-label="Ein Schlag mehr">+</button>
     </div>
     ${holeFields(h, 0, girOf(h))}
@@ -4316,13 +4347,26 @@ async function delHoleImg(courseId, n){
 /* --- Plätze --- */
 const greenSet = (cid, n) => { const g=greenOf(cid, n); return !!(g && (g.f||g.m||g.b)); };
 const greenCount = c => c.holes.filter((_,i)=>greenSet(c.id, i+1)).length;
-const greenState = c => { const k=greenCount(c), n=c.holes.length; return !k ? 'Noch keine gesetzt' : k===n ? `Alle ${n} gesetzt` : `${k} von ${n} gesetzt`; };
+const greenState = c => { const k=greenCount(c), n=c.holes.length; return !k ? 'Noch keine gesetzt' : k===n ? (greenAuto(c.id,1) ? `Alle ${n} eingetragen` : `Alle ${n} gesetzt`) : `${k} von ${n} gesetzt`; };
+/* Favoriten pro Profil auf diesem Gerät. Solange noch nichts gewählt ist, stehen die zuletzt gespielten Plätze da. */
+const favKey = () => 'golfsc-favs-'+(S.me||'');
+function favIds(){
+  const own=ls(favKey()), ok=id=>courses().some(c=>c.id===id);
+  return Array.isArray(own) ? own.filter(ok) : [...new Set(myRounds().map(r=>r.courseId))].filter(ok).slice(0,3);
+}
+function favToggle(id){ const f=favIds(), on=f.includes(id); ls(favKey(), on ? f.filter(x=>x!==id) : [...f, id]); toast(on?'Aus den Favoriten entfernt':'Zu den Favoriten hinzugefügt'); }
+const shortCourse = c => String(c.name||'').replace(/^(Golfpark|Golfclub|Golf)\s+/,'');
 function viewCourses(){
-  const cs=courses();
+  const cs=courses(), favs=favIds().map(id=>cs.find(c=>c.id===id));
+  const c=cs.find(x=>x.id===S.coursePick) || cs.find(x=>x.id===ls('golfsc-course')) || favs[0] || cs[0], fav=c && favs.includes(c);
   return `<div class="stack">
-    ${cs.map(c=>`<div class="list"><button class="li" data-a="openCourse" data-v="${c.id}">
-      <div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc(c.place||'')} · ${c.holes.length} Loch · Par ${coursePar(c)} · ${c.tees.length} Abschläge</div></div><span class="chev">›</span></button>
-      <button class="li" data-a="gmOpen" data-c="${esc(c.id)}"><div class="main"><div class="t">Greens bearbeiten</div><div class="s">${greenState(c)}</div></div><span class="chev">›</span></button></div>`).join('')||'<div class="empty"><b>Keine Plätze</b></div>'}
+    ${c?`<label class="f">Platz wählen<select class="in" id="cs-pick" data-f="coursePick">${cs.map(x=>`<option value="${esc(x.id)}" ${x===c?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <div class="stack" style="gap:8px"><b class="small">Favoriten</b>${favs.length?`<div class="chips">${favs.map(x=>`<button class="chip" data-a="coursePick" data-v="${esc(x.id)}" aria-pressed="${x===c}">${esc(shortCourse(x))}</button>`).join('')}</div>`:'<p class="small muted" style="margin:0">Noch keine. Mit dem Stern merkst du dir einen Platz.</p>'}</div>
+    <div class="list"><div class="crs-hd"><div class="main" style="flex:1;min-width:0"><h3 style="margin:0">${esc(c.name)}</h3><div class="small muted">${c.place?esc(c.place)+' · ':''}${c.holes.length} Loch · Par ${coursePar(c)} · ${c.tees.length} ${c.tees.length===1?'Abschlag':'Abschläge'}</div></div>
+        <button class="star" data-a="favToggle" data-v="${esc(c.id)}" aria-pressed="${!!fav}" aria-label="${fav?'Aus den Favoriten entfernen':'Zu den Favoriten hinzufügen'}"><svg viewBox="0 0 24 24" fill="${fav?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg></button></div>
+      <button class="li" data-a="openCourse" data-v="${esc(c.id)}"><div class="main"><div class="t">Platz ansehen</div><div class="s">Scorekarte, Ratings und alle Löcher</div></div><span class="chev">›</span></button>
+      <button class="li" data-a="gmOpen" data-c="${esc(c.id)}"><div class="main"><div class="t">Greens bearbeiten</div><div class="s">${greenState(c)}</div></div><span class="chev">›</span></button></div>`
+    :'<div class="empty"><b>Keine Plätze</b></div>'}
     <div class="ask">
       <h3>Neuen Platz von Claude erfassen lassen</h3>
       <p class="small">Schreib Claude im Projekt «Golf Scorecard», welchen Platz du spielst. Claude sucht Par, Hcp, Distanzen pro Tee, Course Rating, Slope und Lochbilder im Internet und baut den Platz in die App ein. Nach dem Veröffentlichen ist er auf allen Handys da, eure Runden bleiben erhalten.</p>
@@ -4900,6 +4944,8 @@ document.addEventListener('click', e=>{
     case 'delRound': delete S.rounds[v]; store.save('rounds/'+v, null, 0); S.view=null; S.confirm=null; toast('Runde gelöscht'); render(); break;
     case 'delCourse': { const c=courseById(v); if(c.builtin) store.save('courses/'+v, {deleted:true, _t:Date.now()}, 0); else store.save('courses/'+v, null, 0);
       if(c.builtin) S.dbCourses[v]={id:v,deleted:true}; else delete S.dbCourses[v]; S.view=null; S.confirm=null; toast('Platz entfernt'); render(); break; }
+    case 'coursePick': S.coursePick=v; ls('golfsc-course', v); render(); break;
+    case 'favToggle': favToggle(v); render(); break;
     case 'openCourse': S.view={name:'course', id:v}; S.confirm=null; render(); window.scrollTo(0,0); break;
     case 'newCourse': S.form={isNew:true, id:'c'+uid(), name:'', place:'', holes:Array.from({length:18},()=>({par:4,hcp:''})), tees:[{name:'',len:[],crM:'',slM:'',crW:'',slW:''}]}; S.view={name:'courseForm'}; render(); window.scrollTo(0,0); break;
     case 'editCourse': { const c=JSON.parse(JSON.stringify(courseById(v))); S.form={...c, isNew:false}; S.view={name:'courseForm'}; render(); window.scrollTo(0,0); break; }
@@ -4917,6 +4963,7 @@ function onField(e){
   const f=el.dataset.f, val=el.value;
   if(f.startsWith('start.players.')){ setPath(S, f, val); const i=+f.split('.')[2]; const c=startCourseObj(S.start); const box=document.getElementById('ph-'+i); if(box && c) box.innerHTML=phText(S.start.players[i], c); return; }
   if(f==='start.date'){ S.start.date=val; return; }
+  if(f==='coursePick'){ if(S.coursePick!==val){ S.coursePick=val; ls('golfsc-course', val); render(); } return; }
   if(f==='start.course'){ if(S.start.courseId!==val) startCourseSet(val); return; }
   if(f.startsWith('start.ad.')){ setPath(S, f, val); const ad=S.start.ad, c=adhocCourse(ad);
     S.start.players.forEach((pl,i)=>{ const box=document.getElementById('ph-'+i); if(box) box.innerHTML=phText(pl,c); });
@@ -4962,7 +5009,7 @@ function saveCourse(){
   const doc={name:f.name.trim(), place:String(f.place||'').trim(), holes, tees}; doc._t=Date.now(); if(f.ratingHoles) doc.ratingHoles=+f.ratingHoles; if(f.source) doc.source=f.source;
   S.dbCourses[f.id]={...doc, id:f.id};
   store.save('courses/'+f.id, doc, 0);
-  S.view={name:'course', id:f.id}; S.form=null; toast('Platz gespeichert'); render(); window.scrollTo(0,0);
+  S.coursePick=f.id; S.view={name:'course', id:f.id}; S.form=null; toast('Platz gespeichert'); render(); window.scrollTo(0,0);
 }
 
 showIntro();
