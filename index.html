@@ -303,6 +303,9 @@ details summary{cursor:pointer}
 .hz-list{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px}
 .hz-row{display:flex;align-items:center;gap:8px;font-size:14px}
 .meas-bag{background:var(--accent-soft);border-color:transparent}
+.meas-bag .meas-read div{background:var(--surface)} .meas-bag .row{flex-wrap:wrap}
+.tm-fig{display:block;width:100%;max-width:280px;margin:2px auto} .tm-bg{fill:var(--surface)} .tm-ln{stroke:var(--line);stroke-width:.4} .tm-mid{stroke:var(--muted);stroke-width:.5;stroke-dasharray:2 2}
+.tm-tx{fill:var(--muted);font-size:5px;font-family:inherit} .tm-dot{fill:var(--accent)} .tm-dud{fill:none;stroke:var(--muted);stroke-width:.7}
 .gm{position:relative;height:min(62vh,520px);overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#5d6b4f;touch-action:none;user-select:none;cursor:crosshair}
 .gm-tiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;pointer-events:none}
 .gm-marks{position:absolute;inset:0;pointer-events:none}
@@ -639,7 +642,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.38', APP_DATE = '17.12.2026';
+const APP_VERSION = '3.39', APP_DATE = '28.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -1385,6 +1388,7 @@ function viewBagMine(p, bag){
     <div class="section"><h3>Meine Schläger</h3>
       <div class="list">${inBag.map(c=>bagRow(c, bag.clubs[c.id]||{})).join('')}</div>
       <p class="small muted" style="margin:0">Tippe einen Schläger an, um Infos zu sehen und Distanzen, Modell, Loft und Notiz einzutragen.</p>
+      <button class="btn" style="align-self:flex-start" data-a="tmOpen">Trackman-Schläge einlesen</button>
     </div>
     <p class="small muted">Trag als Spanne ein, wie weit der Ball mit dem Schläger normalerweise fliegt, zum Beispiel 140 bis 150 m. Von deinem kürzeren bis zum längeren gut getroffenen Schlag, Ausreisser nicht mitzählen.</p>
     <p class="small muted" style="margin:0">Nimmst du einen Schläger aus dem Bag, bleiben seine Werte gespeichert und sind wieder da, wenn er zurückkommt.</p>
@@ -1412,6 +1416,7 @@ function clubFields(c, v){
   return `${c.loft?`<div class="small muted">Loft typisch ${esc(c.loft)}</div>`:''}
     ${c.desc?`<p class="small" style="margin:0">${esc(c.desc)}</p>`:''}
     ${!isP && measStats(v) ? (m=>`<div class="card small meas-bag"><b>Mit GPS gemessen:</b> Ø ${m.avg} m aus ${m.n} Schl${m.n===1?'ag':'ägen'}, meist ${m.lo}–${m.hi} m. <span class="muted">Gemessen wird die ganze Länge, also mit Rollen.</span> <button class="btn small" data-a="measTake" data-v="${esc(c.id)}" style="margin-top:6px">Als Distanz übernehmen</button></div>`)(measStats(v)) : ''}
+    ${isP?'':tmCard(c, v)}
     ${isP?'':`<div class="eyebrow" style="margin-bottom:-4px">Distanz in Metern ${ht('carry')}</div><div class="grid2">
       <label class="f">Von<input class="in num" type="number" inputmode="numeric" min="0" max="350" id="cl-carry-${c.id}" data-f="bag.${c.id}.carry" value="${esc(v.carry??'')}" placeholder="Meter"></label>
       <label class="f">bis<input class="in num" type="number" inputmode="numeric" min="0" max="350" id="cl-dmax-${c.id}" data-f="bag.${c.id}.dmax" value="${esc(v.dmax??'')}" placeholder="Meter"></label>
@@ -1423,6 +1428,160 @@ function clubFields(c, v){
     </div>
     <button class="btn small" style="align-self:flex-start" data-a="clubOpen" data-v="${c.id}">Fertig</button>`;
 }
+/* ---------- Trackman: Schläge einlesen ----------
+   Quelle: CSV-Datei oder Text aus der Trackman-App (Schlagliste «95.2 m • 128.5 m» mit Datum darunter).
+   Gespeichert beim Schläger im Bag: clubs[id].tm = [{d:'2026-12-26', c:Carry, t:Total, s:Seite}], Meter, Seite minus = links.
+   Eingelesen wird nur auf dem Gerät, Bilder oder Dateien werden nirgends hochgeladen. */
+const TM_MAX=300, TM_DUD=0.6;   // Schläge unter 60 % des mittleren Carry zählen als Fehlschlag
+const TM_MON={jan:1,feb:2,mar:3,'mär':3,mrz:3,apr:4,may:5,mai:5,jun:6,jul:7,aug:8,sep:9,oct:10,okt:10,nov:11,dec:12,dez:12};
+function tmClubKey(name){
+  const s=String(name||'').toLowerCase().replace(/[^a-z0-9äöü]+/g,' ').trim(); let m;
+  if(!s || s.length>30) return null;
+  if(/^(driver|dr|d|1 ?w)$/.test(s)) return 'D';
+  if(/^(pitching( wedge)?|pw|p)$/.test(s)) return 'PW';
+  if(/^(gap( wedge)?|approach( wedge)?|gw|aw)$/.test(s)) return 'GW';
+  if(/^(sand( wedge)?|sw|s)$/.test(s)) return 'SW';
+  if(/^(lob( wedge)?|lw|l)$/.test(s)) return 'LW';
+  if((m=s.match(/^(\d) ?(iron|eisen|i|hybrid|hy|h|wood|holz|w)$/)) || (m=s.match(/^(iron|eisen|i|e|hybrid|hy|h|wood|holz|w) ?(\d)$/))){
+    const n=/\d/.test(m[1])?m[1]:m[2], k=/\d/.test(m[1])?m[2]:m[1];
+    return (/^(iron|eisen|i|e)$/.test(k)?'E':/^h(y|ybrid)?$/.test(k)?'Y':'H')+n;
+  }
+  return null;
+}
+/* Schläger im Bag finden: eigene Schläger mit passendem Namen zuerst, sonst der Standardschläger */
+function tmClubId(name, bag){
+  const n=String(name||'').trim().toLowerCase(), k=tmClubKey(name); if(!n) return null;
+  const own=(bag.custom||[]).filter(c=>!isPutter(c)), hit=own.find(c=>String(c.name||'').trim().toLowerCase()===n) || (k && own.find(c=>tmClubKey(c.name)===k));
+  if(hit) return hit.id;
+  return k && CLUBS.some(c=>c.id===k) ? k : null;
+}
+function tmDate(s){
+  s=String(s||''); let m, y, mo, d;
+  if(m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/)){ y=m[1]; mo=m[2]; d=m[3]; }
+  else if(m=s.match(/(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})/)){ d=m[1]; mo=m[2]; y=m[3]; }
+  else if(m=s.match(/([a-zä]{3})[a-zä]*\.?\s+(\d{1,2}),?\s+(\d{4})/i)){ mo=TM_MON[m[1].toLowerCase()]; d=m[2]; y=m[3]; }
+  else if(m=s.match(/(\d{1,2})\.?\s+([a-zä]{3})[a-zä]*\.?\s+(\d{4})/i)){ d=m[1]; mo=TM_MON[m[2].toLowerCase()]; y=m[3]; }
+  if(!y || !(+mo>=1 && +mo<=12) || !(+d>=1 && +d<=31)) return '';
+  return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+const tmR = x => Math.round(x*10)/10;
+function tmCells(line, sep){ const out=[]; let cur='', q=false;
+  for(const ch of line){ if(ch==='"') q=!q; else if(ch===sep && !q){ out.push(cur.trim()); cur=''; } else cur+=ch; }
+  out.push(cur.trim()); return out; }
+/* Ergebnis: {shots:[{club, d, c, t, s}], bad:Zeilen ohne lesbare Werte} */
+function tmParse(text){
+  const lines=String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const hi=lines.findIndex(l=>/[;,\t]/.test(l) && /club|schläger/i.test(l) && /carry/i.test(l));
+  return hi>=0 ? tmParseCsv(lines.slice(hi)) : tmParseList(lines);
+}
+function tmParseCsv(lines){
+  const sep=[';','\t',','].map(x=>[x, lines[0].split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const head=tmCells(lines[0], sep).map(h=>h.toLowerCase());
+  const other=/side|seite|angle|winkel|time|zeit|speed|deviation|abweich/;
+  const find=f=>head.findIndex(f), iSide=h=>/side|seite/.test(h) && !/angle|winkel/.test(h);
+  const cu=find(h=>/club|schläger/.test(h) && !/speed|path|geschw/.test(h)), cc=find(h=>/carry/.test(h) && !other.test(h)), ct=find(h=>/total/.test(h) && !other.test(h));
+  let cs=find(h=>iSide(h) && /total/.test(h)); if(cs<0) cs=find(iSide);
+  const cd=find(h=>/date|datum/.test(h));
+  const shots=[]; let bad=0;
+  if(cu<0 || cc<0) return {shots, bad:lines.length};
+  const unit=i=>i>=0 && (/yd|yard/.test(head[i]) || (lines[1] && /^\W*(yds?|yards?)\W*$/i.test(tmCells(lines[1], sep)[i]||''))) ? 0.9144 : 1;
+  const val=(x,i)=>{ if(i<0) return null; const m=String(x[i]||'').replace(',','.').match(/-?\d+(\.\d+)?/); if(!m) return null;
+    const v=+m[0]*unit(i); return i===cs && /l/i.test(x[i]) ? -Math.abs(v) : v; };
+  lines.slice(1).forEach(l=>{ const x=tmCells(l, sep), c=val(x, cc), t=val(x, ct), s=val(x, cs);
+    if(!x[cu] || c==null || c<0 || c>400){ if(x[cu]) bad++; return; }
+    shots.push({club:x[cu], d:cd>=0?tmDate(x[cd]):'', c:tmR(c), t:t==null?null:tmR(t), s:s==null?null:tmR(s)}); });
+  return {shots, bad};
+}
+function tmParseList(lines){
+  const shots=[]; let club=null, pend=null, bad=0;
+  const unit=u=>/^y/i.test(u||'') ? 0.9144 : 1;
+  lines.forEach(l=>{
+    const m=l.match(/(\d{1,3}[.,]\d)\s*(m|yds?)?\b\D{1,8}?(\d{1,3}[.,]\d)\s*(m|yds?)?\b/i);
+    if(m){ if(pend) bad++; pend={c:tmR(+m[1].replace(',','.')*unit(m[2])), t:tmR(+m[3].replace(',','.')*unit(m[4]||m[2]))}; }
+    const d=tmDate(l);
+    if(d){ if(pend){ if(club) shots.push({club, d, ...pend, s:null}); else bad++; } pend=null; return; }   // erst mit Datum ist es ein Schlag, die Durchschnitte oben haben keins
+    if(m) return;
+    pend=null;
+    const name=l.replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi,''); if(tmClubKey(name) && name.length>1) club=name;
+  });
+  return {shots, bad};
+}
+const tmKey = x => `${x.d||''}|${x.c}|${x.t}`;
+/* Neue Schläge pro Schläger zusammenstellen, doppelte (gleiches Datum, gleicher Carry und Total) nur einmal */
+function tmPlan(shots, bag){
+  const by={}, unknown={}; let dup=0;
+  shots.forEach(x=>{ const id=tmClubId(x.club, bag); if(!id){ unknown[x.club]=(unknown[x.club]||0)+1; return; }
+    const p=by[id] ||= {id, add:[], side:[], seen:new Map(((bag.clubs[id]||{}).tm||[]).map(o=>[tmKey(o), o]))};
+    const o={d:x.d||'', c:x.c, t:x.t}; if(x.s!=null) o.s=x.s;
+    const k=tmKey(o), old=p.seen.get(k);
+    if(old){ if(old.s==null && o.s!=null){ p.side.push(o); p.seen.set(k, o); } else dup++; }
+    else { p.seen.set(k, o); p.add.push(o); } });
+  return {list:allClubs(bag).filter(c=>by[c.id]).map(c=>({c, ...by[c.id]})), unknown, dup};
+}
+function tmStats(v){
+  const a=((v&&v.tm)||[]).filter(x=>x && x.c!=null); if(!a.length) return null;
+  const q=(b,f)=>b[Math.min(b.length-1, Math.max(0, Math.round(f*(b.length-1))))];
+  const cs=a.map(x=>x.c).sort((x,y)=>x-y), med=cs.length%2 ? cs[(cs.length-1)/2] : (cs[cs.length/2-1]+cs[cs.length/2])/2, lim=med*TM_DUD;
+  const g=a.filter(x=>x.c>=lim), gc=g.map(x=>x.c).sort((x,y)=>x-y), gt=g.filter(x=>x.t!=null), gs=g.filter(x=>x.s!=null);
+  return {n:a.length, good:g.length, dud:a.length-g.length, lim, avgAll:sum(cs)/cs.length, avg:sum(gc)/gc.length,
+    lo:Math.round(gc.length>=4?q(gc,0.25):gc[0]), hi:Math.round(gc.length>=4?q(gc,0.75):gc[gc.length-1]),
+    tot:gt.length?sum(gt.map(x=>x.t))/gt.length:null, side:gs.length?sum(gs.map(x=>x.s))/gs.length:null, sideN:gs.length,
+    left:gs.filter(x=>x.s<0).length, right:gs.filter(x=>x.s>0).length, last:a.map(x=>x.d||'').sort().pop()};
+}
+/* Streuungsbild von oben: Total nach vorn, Seite nach links und rechts, gleicher Massstab */
+function tmFig(v, st){
+  const a=((v&&v.tm)||[]).filter(x=>x.t!=null && x.s!=null); if(a.length<3) return '';
+  const top=Math.ceil((Math.max(...a.map(x=>x.t))+8)/10)*10, w=Math.max(40, Math.ceil((Math.max(...a.map(x=>Math.abs(x.s)))+6)/10)*10);
+  const rows=[]; for(let y=50;y<top;y+=50) rows.push(y);
+  return `<svg class="tm-fig" viewBox="${-w} ${-top} ${2*w} ${top+3}" role="img" aria-label="Streuung von oben, ${a.length} Schläge">
+    <rect x="${-w}" y="${-top}" width="${2*w}" height="${top+3}" rx="3" class="tm-bg"/>
+    ${rows.map(y=>`<line x1="${-w}" x2="${w}" y1="${-y}" y2="${-y}" class="tm-ln"/><text x="${-w+2}" y="${-y-1.5}" class="tm-tx">${y} m</text>`).join('')}
+    <line x1="0" x2="0" y1="0" y2="${-top}" class="tm-mid"/>
+    ${a.map(x=>`<circle cx="${x.s}" cy="${-x.t}" r="1.9" class="${x.c>=st.lim?'tm-dot':'tm-dud'}"/>`).join('')}</svg>`;
+}
+function tmCard(c, v){
+  const s=tmStats(v); if(!s) return '';
+  const cf=S.confirm==='tmdel-'+c.id, side=s.side==null?'':Math.abs(s.side)<1.5?'im Schnitt gerade':`im Schnitt ${Math.round(Math.abs(s.side))} m ${s.side<0?'links':'rechts'}`;
+  return `<div class="card small meas-bag stack" style="gap:6px"><div><b>Trackman:</b> ${s.n} Schl${s.n===1?'ag':'äge'}${s.last?`, zuletzt ${fmtDate(s.last)}`:''}</div>
+    <div class="meas-read"><div><span>Carry Ø</span><b class="num">${Math.round(s.avg)} m</b></div><div><span>meist</span><b class="num">${s.lo}–${s.hi}</b></div><div><span>Total Ø</span><b class="num">${s.tot==null?'–':Math.round(s.tot)+' m'}</b></div></div>
+    ${s.dud?`<div>${s.dud} Fehlschl${s.dud===1?'ag':'äge'} unter ${Math.round(s.lim)} m Carry nicht mitgezählt. Mit allen Schlägen ist der Carry-Schnitt ${Math.round(s.avgAll)} m.</div>`:''}
+    ${side?`<div>Seitlich ${side}: ${s.left} links, ${s.right} rechts der Mitte.</div>`:''}
+    ${tmFig(v, s)}
+    <div class="row"><button class="btn small" data-a="tmTake" data-v="${esc(c.id)}">${s.lo}–${s.hi} m als Distanz übernehmen</button>
+    ${cf?`<button class="btn small danger" data-a="tmDel" data-v="${esc(c.id)}">Wirklich löschen</button><button class="btn small ghost" data-a="tmDelNo">Abbrechen</button>`:`<button class="btn small ghost" data-a="tmDelAsk" data-v="${esc(c.id)}">Trackman-Schläge löschen</button>`}</div></div>`;
+}
+function viewTm(){
+  const t=S.tm||{}, bag=myBag(), p=t.res?tmPlan(t.res.shots, bag):null, un=p?Object.entries(p.unknown):[];
+  const add=p?sum(p.list.map(x=>x.add.length)):0, side=p?sum(p.list.map(x=>x.side.length)):0;
+  return `<div class="stack">
+    <div class="card stack"><h3>Datei wählen</h3><p class="small" style="margin:0">CSV-Datei mit den Spalten Club und Carry, dazu wenn vorhanden Total, Side und Date.</p>
+      <div class="row"><label class="btn" for="tm-file">CSV-Datei wählen</label><input id="tm-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden data-tmf="1"></div></div>
+    <div class="card stack"><h3>Oder Text einfügen</h3><p class="small" style="margin:0">Du kannst auch den Text aus einem Trackman-Screenshot kopieren (zum Beispiel mit Google Lens) und hier einfügen. Der Name des Schlägers muss oben dabei sein.</p>
+      <textarea class="in" id="tm-text" rows="6" placeholder="6 Iron&#10;95.2 m • 128.5 m&#10;Dec 26, 2026" aria-label="Text aus Trackman">${esc(t.text||'')}</textarea>
+      <button class="btn" data-a="tmCheck" style="align-self:flex-start">Prüfen</button></div>
+    ${p?`<div class="card stack" id="tm-res"><h3>${t.res.shots.length?`${t.res.shots.length} Schläge erkannt`:'Keine Schläge erkannt'}</h3>
+      ${t.res.shots.length?'':'<p class="small" style="margin:0">Es braucht den Namen des Schlägers und pro Schlag Carry, Total und Datum.</p>'}
+      ${p.list.length?`<div class="list">${p.list.map(x=>{ const all=x.add, inB=(bag.clubs[x.id]||{}).in; return `<div class="li"><div class="main"><div class="t">${esc(x.c.name)}</div>
+        <div class="s">${all.length} neu${all.length?`, Carry Ø ${tmR(sum(all.map(o=>o.c))/all.length)} m`:''}${x.side.length?` · ${x.side.length} mit Seite ergänzt`:''}${inB?'':' · kommt in deinen Bag'}</div></div></div>`; }).join('')}</div>`:''}
+      ${p.dup?`<p class="small muted" style="margin:0">${p.dup} doppelte Schläge werden ausgelassen.</p>`:''}
+      ${t.res.bad?`<p class="small muted" style="margin:0">${t.res.bad} Einträge waren nicht lesbar.</p>`:''}
+      ${un.length?`<p class="small" style="margin:0;color:var(--warn)">Kein passender Schläger: ${un.map(([k,n])=>`${esc(k)} (${n})`).join(', ')}. Leg ihn im Bag mit genau diesem Namen als eigenen Schläger an.</p>`:''}
+      ${add||side?`<button class="btn primary" data-a="tmSave">${add?`${add} Schläge übernehmen`:'Seitenwerte ergänzen'}</button>`:p.list.length?'<p class="small" style="margin:0"><b>Alles schon vorhanden.</b></p>':''}</div>`:''}
+  </div>`;
+}
+function tmCheck(text){ S.tm={text, res:tmParse(text)}; render(); document.getElementById('tm-res')?.scrollIntoView({block:'nearest'}); }
+async function tmFile(file){ if(!file) return; try{ if(file.size>3e6) throw 0; tmCheck(await file.text()); }catch(e){ toast('Datei konnte nicht gelesen werden.'); } }
+function tmSave(){
+  if(!S.tm || !S.tm.res) return;
+  const p=tmPlan(S.tm.res.shots, myBag()); let n=0;
+  bagEdit(bag=>{ p.list.forEach(x=>{ if(!x.add.length && !x.side.length) return;
+    const c=bag.clubs[x.id] ||= {}, up=new Map(x.side.map(o=>[tmKey(o), o])); n+=x.add.length; c.in=true;
+    c.tm=[...(c.tm||[]).map(o=>up.get(tmKey(o))||o), ...x.add].sort((a,b)=>(a.d||'')<(b.d||'')?-1:(a.d||'')>(b.d||'')?1:0).slice(-TM_MAX); }); }, 0);
+  toast(n?`${n} Trackman-Schläge übernommen`:'Seitenwerte ergänzt');
+  S.clubOpen=p.list[0]?p.list[0].id:S.clubOpen; S.tm=null; S.view=null; S.tab='bag'; S.bagSetup=false; render(); window.scrollTo(0,0);
+}
+function tmTake(id){ const s=tmStats(myBag().clubs[id]); if(!s) return; bagEdit(bag=>{ const c=bag.clubs[id] ||= {}; c.carry=s.lo; c.dmax=s.hi; c.in=true; }, 0); toast(`Distanz ${s.lo}–${s.hi} m übernommen`); render(); }
+function tmDel(id){ bagEdit(bag=>{ if(bag.clubs[id]) delete bag.clubs[id].tm; }, 0); S.confirm=null; toast('Trackman-Schläge gelöscht'); render(); }
 /* ---------- Lochanalyse: wie habe ich jedes Loch in vergangenen Runden gespielt ---------- */
 function holeHistory(courseId){
   const rs=myRounds().filter(r=>courseKey(r)===courseId && r.status==='done' && !r.mem);
@@ -1690,6 +1849,7 @@ const HELP_FUNCS=[
   ['GPS-Distanz zum Green', 'Während der Runde steht unter dem Lochkopf die GPS-Distanz bis Anfang, Mitte und Ende des Greens. Dafür braucht jedes Loch einmal seine Green-Punkte. Du setzt sie entweder vor Ort (beim Green stehen und Anfang, Mitte oder Ende antippen) oder zu Hause auf dem Luftbild von swisstopo: unter «Plätze» beim Platz auf «Greens für die GPS-Distanz setzen», oder während der Runde über «Auf dem Luftbild setzen». Die Punkte werden online gesichert und gelten für alle Spieler.'],
   ['Hindernisse', 'Auf dem Luftbild wählst du «Hindernisse», dann Bunker, Wasser oder Aus. Tippe auf den Anfang und das Ende. Während der Runde zeigt die GPS-Karte, wie weit es bis zum Hindernis ist und wie weit bis drüber. Angezeigt werden nur Hindernisse zwischen dir und dem Green.'],
   ['Schlaglänge messen', 'In der GPS-Karte auf «Schlag messen» tippen, wenn du beim Ball stehst, den Schläger wählen und beim nächsten Ball «Ball hier» tippen. «Weiter» misst gleich den nächsten Schlag. Die Längen landen in der Runde und beim Schläger im Bag. Dort kannst du sie als Distanz übernehmen. GPS misst die ganze Länge mit Rollen.'],
+  ['Trackman einlesen', 'Unter «Bag» auf «Trackman-Schläge einlesen». Du wählst eine CSV-Datei oder fügst den Text aus der Trackman-App ein. Doppelte Schläge lässt die App aus. Beim Schläger siehst du danach Carry, Total und, wenn die Seite dabei ist, deine Streuung. Sehr kurze Fehlschläge (unter 60 % des mittleren Carry) zählen nicht mit. Mit einem Tipp übernimmst du die Spanne als Distanz.'],
   ['Lochkarte', 'In jeder Runde unter den Kennzahlen: das Luftbild jedes Lochs mit Green, Hindernissen und deinen gemessenen Schlägen samt Länge und Schläger. Während der Runde öffnest du sie in der GPS-Karte.'],
   ['Statistik', 'Durchschnitt, Trend, Fairways, Greens, Putts, Score-Verteilung und eine Handicap-Schätzung. Oben kannst du nach Platz und Zeitraum filtern. Runden auf nicht gespeicherten Plätzen mit gleichem Namen zählen als ein Platz.'],
   ['Lochanalyse', 'Zeigt für jeden Platz und jedes Loch, wie du es bisher gespielt hast: Durchschnitt, beste und schlechteste Ergebnisse, Fairways, Greens, Putts und jede einzelne Runde. Während einer Runde erscheint unter dem Loch deine Bilanz, falls du es schon einmal gespielt hast.'],
@@ -2248,6 +2408,7 @@ function render(){
   else if(v && v.name==='trainGame'){ const g=trainGame(v.id); title=g?esc(g.name):'Training'; back='Training'; html=viewTrainGame(v.id); }
   else if(v && v.name==='trainPlay'){ const t=(store.data.training||{})[v.id]; const g=t&&trainGame(t.game); title=g?esc(g.name):'Training'; back='Training'; html=t&&g?viewTrainPlay({...t, id:v.id}):'<div class="empty"><b>Training nicht gefunden</b></div>'; }
   else if(v && v.name==='trainDone'){ const t=(store.data.training||{})[v.id]; title='Training'; back='Training'; html=t?viewTrainDone({...t, id:v.id}):'<div class="empty"><b>Training nicht gefunden</b></div>'; }
+  else if(v && v.name==='tm'){ title='Trackman'; back='Bag'; html=viewTm(); }
   else if(v && v.name==='bagRestore'){ title='Bag wiederherstellen'; back='Zurück'; html=viewBagRestore(); }
   else if(v && v.name==='best'){ title='Bestenliste'; back='Zurück'; html=viewBest(); }
   else if(v && v.name==='finish'){ title=(S.group||[]).some(r=>r.editing)?'Abschliessen und speichern':'Runde abschliessen'; back='Zurück'; html=viewFinish(); }
@@ -4320,6 +4481,13 @@ document.addEventListener('click', e=>{
     case 'introGo': closeIntro(); break;
     case 'bagRestoreOpen': S.view={name:'bagRestore', from:S.view}; bagRestoreLoad(); window.scrollTo(0,0); break;
     case 'bagRestoreDo': bagRestoreDo(v); break;
+    case 'tmOpen': S.tm=null; S.view={name:'tm', from:S.view}; render(); window.scrollTo(0,0); break;
+    case 'tmCheck': tmCheck(document.getElementById('tm-text')?.value||''); break;
+    case 'tmSave': tmSave(); break;
+    case 'tmTake': tmTake(v); break;
+    case 'tmDelAsk': S.confirm='tmdel-'+v; render(); break;
+    case 'tmDelNo': S.confirm=null; render(); break;
+    case 'tmDel': tmDel(v); break;
     case 'bagSetup': S.bagSetup=true; render(); window.scrollTo(0,0); break;
     case 'bagDone': { const bg=myBag(); const n=allClubs(bg).filter(c=>bg.clubs[c.id]&&bg.clubs[c.id].in).length;
       if(!n){ toast('Bitte mindestens einen Schläger wählen.'); break; }
@@ -4466,7 +4634,7 @@ function onField(e){
 }
 document.addEventListener('input', onField);
 document.addEventListener('input', e=>{ if(e.target.id==='sw-range' && SW.video && SW.video.duration){ SW.video.pause(); SW.video.currentTime=e.target.value/1000*SW.video.duration; } });
-document.addEventListener('change', e=>{ const swf=e.target.closest('[data-sw-file]'); if(swf){ swLoad(swf.files&&swf.files[0]); swf.value=''; return; } const imp=e.target.closest('[data-imp]'); if(imp){ importFile(imp.files&&imp.files[0]); imp.value=''; return; } const el=e.target.closest('[data-f]'); if(el && el.tagName==='SELECT') onField(e); });
+document.addEventListener('change', e=>{ const swf=e.target.closest('[data-sw-file]'); if(swf){ swLoad(swf.files&&swf.files[0]); swf.value=''; return; } const tmf=e.target.closest('[data-tmf]'); if(tmf){ tmFile(tmf.files&&tmf.files[0]); tmf.value=''; return; } const imp=e.target.closest('[data-imp]'); if(imp){ importFile(imp.files&&imp.files[0]); imp.value=''; return; } const el=e.target.closest('[data-f]'); if(el && el.tagName==='SELECT') onField(e); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeHelp(); if(e.key==='Enter' && e.target && /^lg-(pw|new2|name)$/.test(e.target.id)){ e.preventDefault(); doLogin(); return; } if(e.key==='Enter' && e.target && e.target.id==='sync-pw'){ e.preventDefault(); document.querySelector('[data-a="syncConnect"]')?.click(); } });
 document.addEventListener('focusout', ()=>{ setTimeout(()=>{ if(S.dirty){ const a=document.activeElement; if(!(a && a.closest && a.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) render(); } }, 50); });
 
