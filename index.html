@@ -17,6 +17,7 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 /* Layout: eine Spalte wie eine Handy-App, feste Tab-Leiste unten, Karten nur für Loch und Scorekarte */
 :root{
   --bg:#EDF1EB; --surface:#FFFFFF; --surface2:#E2E8DF; --ink:#13231A; --muted:#5A6C60; --line:#C9D3C6;
+  --g-iron:#2A78D6; --g-hybrid:#EB6834; --g-wedge:#1BAF7A; --g-wood:#4A3AA7; --g-dark:#0B0B0B;
   --accent:#1D6842; --accent-ink:#FFFFFF; --accent-soft:#D4E6DA; --flag:#E0B13A;
   --birdie:#BF3F2B; --bogey:#2D5A88; --warn:#A66A14; --fig:#1F4D36; --figback:#7FA892;
   --display:'Bahnschrift','DIN Alternate','Roboto Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;
@@ -24,10 +25,12 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sun"]){
   --bg:#0E1712; --surface:#16221B; --surface2:#1F2D25; --ink:#E5EDE7; --muted:#93A598; --line:#2B3B31;
+  --g-iron:#3987E5; --g-hybrid:#D95926; --g-wedge:#199E70; --g-wood:#BE9925; --g-dark:#0B0B0B;
   --accent:#43A670; --accent-ink:#04110A; --accent-soft:#1E3A2A; --flag:#E6C057;
   --birdie:#E36A50; --bogey:#73A1D6; --warn:#E0A34A; --fig:#CFE3D6; --figback:#6F8F7C; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E1712; --surface:#16221B; --surface2:#1F2D25; --ink:#E5EDE7; --muted:#93A598; --line:#2B3B31;
+  --g-iron:#3987E5; --g-hybrid:#D95926; --g-wedge:#199E70; --g-wood:#BE9925; --g-dark:#0B0B0B;
   --accent:#43A670; --accent-ink:#04110A; --accent-soft:#1E3A2A; --flag:#E6C057;
   --birdie:#E36A50; --bogey:#73A1D6; --warn:#E0A34A; --fig:#CFE3D6; --figback:#6F8F7C; color-scheme:dark}
 /* Hell für die Sonne: weisser Grund, schwarze Schrift, kräftige Farben und Linien */
@@ -304,6 +307,11 @@ details summary{cursor:pointer}
 .hz-row{display:flex;align-items:center;gap:8px;font-size:14px}
 .meas-bag{background:var(--accent-soft);border-color:transparent}
 .meas-bag .meas-read div{background:var(--surface)} .meas-bag .row{flex-wrap:wrap}
+.g-iron{--g:var(--g-iron)} .g-hybrid{--g:var(--g-hybrid)} .g-wedge{--g:var(--g-wedge)} .g-wood{--g:var(--g-wood)} .g-custom{--g:var(--muted)}
+.tm-map{display:block;width:100%;max-width:520px;margin:0 auto} .tm-p{cursor:pointer} .tm-p circle{fill:var(--g);stroke:var(--surface);stroke-width:.7} .tm-p text{fill:#fff;font-weight:700;font-family:inherit;pointer-events:none}
+.tm-p.g-hybrid text,.tm-p.g-wedge text{fill:var(--g-dark)} .tm-p.dud circle{fill:var(--surface);stroke:var(--g)} .tm-p.dud text{fill:var(--ink)} .tm-p.on circle{stroke:var(--ink);stroke-width:1.2} .tm-tick{stroke:var(--g);stroke-width:1}
+.tm-sw{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--g);flex:none} .tm-sw.dud{background:none;border:1.5px solid var(--muted)}
+.tm-tw{overflow-x:auto} .tm-t{width:100%;border-collapse:collapse;font-size:13px} .tm-t th,.tm-t td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap} .tm-t th:first-child{text-align:left} .tm-t thead th{color:var(--muted);font-weight:500;font-size:12px} .tm-t .tm-sw{margin-right:6px} .tm-t small{color:var(--muted);font-weight:500}
 .tm-fig{display:block;width:100%;max-width:280px;margin:2px auto} .tm-bg{fill:var(--surface)} .tm-ln{stroke:var(--line);stroke-width:.4} .tm-mid{stroke:var(--muted);stroke-width:.5;stroke-dasharray:2 2}
 .tm-tx{fill:var(--muted);font-size:5px;font-family:inherit} .tm-dot{fill:var(--accent)} .tm-dud{fill:none;stroke:var(--muted);stroke-width:.7}
 .gm{position:relative;height:min(62vh,520px);overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#5d6b4f;touch-action:none;user-select:none;cursor:crosshair}
@@ -466,12 +474,13 @@ table.cmp-t td:first-child{white-space:normal;min-width:120px}
 .mk-wrap{width:34px;display:flex;justify-content:center;font-family:var(--display);font-weight:700;font-size:19px}
 .club-card h3{font-size:21px}
 .dist{display:flex;flex-direction:column;gap:8px}
-.dist-row{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;font-size:14px}
+.dist-row{display:grid;grid-template-columns:104px 1fr 82px;gap:10px;align-items:center;font-size:14px}
 .dist-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dist-track{position:relative;height:14px;background:var(--surface2);border-radius:7px;overflow:hidden}
 .dist-carry{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:7px}
 .dist-roll{position:absolute;top:0;bottom:0;background:var(--accent-soft)}
-.dist-v{text-align:right;font-weight:700}
+.dist-v{text-align:right;font-weight:700;white-space:nowrap}
+.tm-mk{display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-1px;color:var(--accent)} .legend .tm-mk{margin-right:0}
 .dist-v small{font-weight:500;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.intro-txt{animation:introUp .7s .25s both}@keyframes introUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}
 .hero{position:relative;margin:-12px -16px 0;height:min(66vh,560px);min-height:400px;overflow:hidden;border-radius:0 0 22px 22px;background:#8CC8EC}
@@ -642,7 +651,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.39', APP_DATE = '28.12.2026';
+const APP_VERSION = '3.41', APP_DATE = '28.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -1379,8 +1388,8 @@ function viewBagMine(p, bag){
     <div class="section" style="margin-top:0"><h3>Meine Distanzen</h3>
       ${withDist.length?`<div class="dist">${withDist.map(x=>`<div class="dist-row"><span class="dist-n">${esc(x.c.name)}${bag.clubs[x.c.id].model?`<small>${esc(bag.clubs[x.c.id].model)}</small>`:''}</span>
         <div class="dist-track"><div class="dist-pre" style="width:${x.lo/max*100}%"></div><div class="dist-range" style="left:${x.lo/max*100}%;width:${Math.max(1.5,(x.hi-x.lo)/max*100)}%"></div></div>
-        <span class="dist-v num">${x.lo===x.hi?x.lo:`${x.lo}<small>–${x.hi}</small>`}</span></div>`).join('')}</div>
-      <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>deine Spanne von bis</span><span>Meter, Flugstrecke</span></div>`
+        <span class="dist-v num">${tmMark(bag.clubs[x.c.id])}${x.lo===x.hi?x.lo:`${x.lo}<small>–${x.hi}</small>`}</span></div>`).join('')}</div>
+      <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>deine Spanne von bis</span><span>Meter, Flugstrecke</span>${withDist.some(x=>tmMark(bag.clubs[x.c.id]))?`<span>${TM_ICON}Trackman-Daten vorhanden</span>`:''}</div>`
       :'<p class="small muted" style="margin:0">Trag unten bei deinen Schlägern die Distanz von bis ein, dann erscheint hier deine Übersicht.</p>'}
       ${big.length||small.length?`<div class="card small stack" style="gap:4px">${big.map(x=>`<div>Lücke von <b>${x.d} m</b> zwischen ${esc(x.a.c.name)} und ${esc(x.b.c.name)}.</div>`).join('')}${small.map(x=>`<div>${esc(x.a.c.name)} und ${esc(x.b.c.name)} überschneiden sich um <b>${-x.d} m</b>.</div>`).join('')}</div>`:''}
       ${withDist.length && open?`<p class="small muted" style="margin:0">Bei ${open} Schläger${open>1?'n':''} fehlt noch die Distanz.</p>`:''}
@@ -1388,7 +1397,9 @@ function viewBagMine(p, bag){
     <div class="section"><h3>Meine Schläger</h3>
       <div class="list">${inBag.map(c=>bagRow(c, bag.clubs[c.id]||{})).join('')}</div>
       <p class="small muted" style="margin:0">Tippe einen Schläger an, um Infos zu sehen und Distanzen, Modell, Loft und Notiz einzutragen.</p>
-      <button class="btn" style="align-self:flex-start" data-a="tmOpen">Trackman-Schläge einlesen</button>
+      <div class="stack" style="gap:8px;margin-top:6px"><h3>Trackman</h3>
+        <div class="row" style="flex-wrap:wrap">${tmClubs().length?'<button class="btn primary" data-a="tmMapOpen">Alle Schläge im Bild</button>':''}<button class="btn" data-a="tmOpen">Schläge einlesen</button></div>
+        ${tmAllBox()}</div>
     </div>
     <p class="small muted">Trag als Spanne ein, wie weit der Ball mit dem Schläger normalerweise fliegt, zum Beispiel 140 bis 150 m. Von deinem kürzeren bis zum längeren gut getroffenen Schlag, Ausreisser nicht mitzählen.</p>
     <p class="small muted" style="margin:0">Nimmst du einen Schläger aus dem Bag, bleiben seine Werte gespeichert und sind wieder da, wenn er zurückkommt.</p>
@@ -1400,7 +1411,7 @@ function bagRow(c, v){
   return `<div class="club ${open?'open':''}">
     <button class="club-line" data-a="clubOpen" data-v="${c.id}" aria-expanded="${open}">
       <span class="main"><span class="t">${esc(c.name)}${clubMine(v)?` <span class="club-model">${clubMine(v)}</span>`:''}</span><span class="s">${v.note?esc(v.note):'<i>Wann ich ihn nehme: noch leer</i>'}</span></span>
-      <span class="club-dist num">${isP?'':d?`${d.lo===d.hi?d.lo:d.lo+'–'+d.hi} m`:'<small>noch leer</small>'}</span>
+      <span class="club-dist num">${isP?'':d?`${tmMark(v)}${d.lo===d.hi?d.lo:d.lo+'–'+d.hi} m`:`<small>${tmMark(v)}noch leer</small>`}</span>
       <span class="chev" aria-hidden="true">${open?'▴':'▾'}</span>
     </button>
     ${open?`<div class="club-body">${clubFields(c, v)}</div>`:''}
@@ -1539,6 +1550,9 @@ function tmFig(v, st){
     <line x1="0" x2="0" y1="0" y2="${-top}" class="tm-mid"/>
     ${a.map(x=>`<circle cx="${x.s}" cy="${-x.t}" r="1.9" class="${x.c>=st.lim?'tm-dot':'tm-dud'}"/>`).join('')}</svg>`;
 }
+/* kleines Zeichen (Radarwellen) vor der Distanz, wenn beim Schläger Trackman-Schläge gespeichert sind */
+const TM_ICON='<svg class="tm-mk" viewBox="0 0 16 16" role="img" aria-label="Trackman-Daten vorhanden"><title>Trackman-Daten vorhanden</title><circle cx="3" cy="13" r="2.2" fill="currentColor"/><path d="M3 7a6 6 0 0 1 6 6M3 2a11 11 0 0 1 11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const tmMark = v => v && v.tm && v.tm.length ? TM_ICON : '';
 function tmCard(c, v){
   const s=tmStats(v); if(!s) return '';
   const cf=S.confirm==='tmdel-'+c.id, side=s.side==null?'':Math.abs(s.side)<1.5?'im Schnitt gerade':`im Schnitt ${Math.round(Math.abs(s.side))} m ${s.side<0?'links':'rechts'}`;
@@ -1582,6 +1596,74 @@ function tmSave(){
 }
 function tmTake(id){ const s=tmStats(myBag().clubs[id]); if(!s) return; bagEdit(bag=>{ const c=bag.clubs[id] ||= {}; c.carry=s.lo; c.dmax=s.hi; c.in=true; }, 0); toast(`Distanz ${s.lo}–${s.hi} m übernommen`); render(); }
 function tmDel(id){ bagEdit(bag=>{ if(bag.clubs[id]) delete bag.clubs[id].tm; }, 0); S.confirm=null; toast('Trackman-Schläge gelöscht'); render(); }
+/* ---------- Trackman-Übersicht: alle Schläger in einem Bild von oben ----------
+   Farbe nach Gruppe, das Kürzel im Punkt nennt den Schläger. Trackman misst die Seite am Endpunkt,
+   beim Carry wird sie auf der geraden Linie zum Endpunkt umgerechnet. */
+const tmShort = c => { const k=c.custom?tmClubKey(c.name):c.id; if(!k) return String(c.name||'').slice(0,3); return k==='D'?'D':/^E\d$/.test(k)?k[1]:/^Y\d$/.test(k)?'Hy'+k[1]:k; };
+const tmGrp = c => ['wood','hybrid','iron','wedge'].includes(c.g)?c.g:'custom';
+function tmClubs(){ const bag=myBag(); return allClubs(bag).map(c=>({c, v:bag.clubs[c.id]||{}, st:tmStats(bag.clubs[c.id])})).filter(x=>x.st); }
+function tmPos(x, mode){ const d=mode==='carry'?x.c:x.t; if(d==null) return null;
+  return {y:d, x:x.s==null?null:mode==='carry'&&x.t>0?x.s*Math.min(1, x.c/x.t):x.s}; }
+const tmSideTxt = s => s==null?'–':Math.abs(s)<0.5?'gerade':`${Math.round(Math.abs(s))} m ${s<0?'links':'rechts'}`;
+function tmMapFig(all, shown, mode){
+  /* Massstab aus allen Schlägern, damit das Bild beim Filtern gleich bleibt */
+  const pts=l=>l.flatMap(o=>(o.v.tm||[]).map((x,i)=>({o, x, i, p:tmPos(x, mode)})).filter(q=>q.p));
+  const every=pts(all), list=pts(shown); if(!every.length) return '';
+  const top=Math.ceil((Math.max(...every.map(q=>q.p.y))+8)/10)*10, w=Math.max(50, Math.ceil((Math.max(0,...every.map(q=>Math.abs(q.p.x||0)))+6)/10)*10);
+  const rows=[]; for(let y=50;y<top;y+=50) rows.push(y); const cols=[]; for(let x=20;x<w-5;x+=20) cols.push(-x, x);
+  const sel=S.tmDot||'';
+  const dots=list.filter(q=>q.p.x!=null).sort((a,b)=>(a.o.c.id+'.'+a.i===sel)-(b.o.c.id+'.'+b.i===sel));
+  return `<svg class="tm-map" viewBox="${-w} ${-top} ${2*w} ${top+9}" role="group" aria-label="Landepunkte von oben, ${dots.length} Schläge">
+    <rect x="${-w}" y="${-top}" width="${2*w}" height="${top+9}" rx="3" class="tm-bg"/>
+    ${rows.map(y=>`<line x1="${-w}" x2="${w}" y1="${-y}" y2="${-y}" class="tm-ln"/><text x="${-w+2}" y="${-y-1.5}" class="tm-tx">${y} m</text>`).join('')}
+    ${cols.map(x=>`<line x1="${x}" x2="${x}" y1="0" y2="-3" class="tm-ln"/><text x="${x}" y="6" text-anchor="middle" class="tm-tx">${Math.abs(x)}</text>`).join('')}
+    <line x1="0" x2="0" y1="0" y2="${-top}" class="tm-mid"/><line x1="${-w}" x2="${w}" y1="0" y2="0" class="tm-ln"/>
+    ${list.filter(q=>q.p.x==null).map(q=>`<line x1="${w-6}" x2="${w}" y1="${-q.p.y}" y2="${-q.p.y}" class="tm-tick g-${tmGrp(q.o.c)}"/>`).join('')}
+    ${dots.map(q=>{ const id=q.o.c.id+'.'+q.i, dud=q.x.c<q.o.st.lim, t=tmShort(q.o.c);
+      return `<g class="tm-p g-${tmGrp(q.o.c)} ${dud?'dud':''} ${id===sel?'on':''}" data-a="tmDot" data-v="${esc(id)}" transform="translate(${tmR(q.p.x)} ${-q.p.y})"><title>${esc(q.o.c.name)}: Carry ${q.x.c} m, Total ${q.x.t??'–'} m</title><circle r="3.4"/><text y="1.25" text-anchor="middle" style="font-size:${t.length>2?2.7:3.6}px">${esc(t)}</text></g>`; }).join('')}</svg>`;
+}
+function viewTmMap(){
+  const all=tmClubs(); if(!all.length) return '<div class="empty"><b>Noch keine Trackman-Daten</b>Lies zuerst unter «Bag» deine Trackman-Schläge ein.</div>';
+  const mode=S.tmMode==='carry'?'carry':'total', sel=(S.tmSel||[]).filter(id=>all.some(x=>x.c.id===id)), shown=sel.length?all.filter(x=>sel.includes(x.c.id)):all;
+  const grp=CLUB_GROUPS.filter(([g])=>g!=='putter' && shown.some(x=>tmGrp(x.c)===g)), noSide=sum(shown.map(x=>x.v.tm.filter(o=>o.s==null).length)), dud=sum(shown.map(x=>x.st.dud));
+  const [di,dn]=String(S.tmDot||'').split('.'), dc=shown.find(x=>x.c.id===di), ds=dc&&dc.v.tm[+dn];
+  return `<div class="stack">
+    <div class="seg">${[['carry','Carry'],['total','Gesamtdistanz']].map(([k,l])=>`<button data-a="tmMode" data-v="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>
+    <div class="chips meas-clubs"><button class="chip" data-a="tmSelAll" aria-pressed="${!sel.length}">Alle</button>${all.map(x=>`<button class="chip" data-a="tmSel" data-v="${esc(x.c.id)}" aria-pressed="${sel.includes(x.c.id)}">${esc(x.c.name)}</button>`).join('')}</div>
+    <div class="card stack" style="gap:8px;padding:10px">${tmMapFig(all, shown, mode)}
+      <div class="legend">${grp.map(([g,l])=>`<span><i class="tm-sw g-${g}"></i>${l}</span>`).join('')}${dud?'<span><i class="tm-sw dud"></i>Fehlschlag</span>':''}</div>
+      <p class="small" style="margin:0" aria-live="polite">${ds?`<b>${esc(dc.c.name)}</b>${ds.d?' · '+fmtDate(ds.d):''} · Carry ${ds.c} m · Total ${ds.t??'–'} m${ds.s!=null?' · am Ende '+tmSideTxt(ds.s):''}`:'<span class="muted">Tippe einen Punkt an, um den Schlag zu sehen.</span>'}</p></div>
+    ${mode==='carry'?'<p class="small muted" style="margin:0">Die Seite misst Trackman am Endpunkt. Für den Carry ist sie auf der geraden Linie dorthin umgerechnet, also ungefähr.</p>':''}
+    ${noSide?`<p class="small muted" style="margin:0">${noSide} Schl${noSide===1?'ag hat':'äge haben'} keinen Seitenwert und ${noSide===1?'steht':'stehen'} als Strich am rechten Rand.</p>`:''}
+    <div class="section" style="margin-top:0"><h3>Pro Schläger</h3><div class="tm-tw"><table class="tm-t num"><thead><tr><th>Schläger</th><th>Anz.</th><th>Carry Ø</th><th>Total Ø</th><th>Seite Ø</th></tr></thead><tbody>
+      ${shown.map(x=>`<tr><th><i class="tm-sw g-${tmGrp(x.c)}"></i>${esc(x.c.name)}</th><td>${x.st.n}</td><td>${Math.round(x.st.avg)} m</td><td>${x.st.tot==null?'–':Math.round(x.st.tot)+' m'}</td><td>${tmSideTxt(x.st.side).replace('links','li.').replace('rechts','re.')}</td></tr>`).join('')}</tbody></table></div>
+      ${dud?`<p class="small muted" style="margin:0">Die Schnitte sind ohne ${dud} Fehlschl${dud===1?'ag':'äge'} (unter 60 % des mittleren Carry) gerechnet.</p>`:''}</div>
+    ${tmAllBox()}
+  </div>`;
+}
+/* Alle Trackman-Längen auf einmal übertragen: erst Vorschau alt und neu, danach rückgängig möglich */
+function tmAllList(){ return tmClubs().filter(x=>x.v.in && !isPutter(x.c)).map(x=>({...x, same:num(x.v.carry)===x.st.lo && num(x.v.dmax)===x.st.hi})); }
+function tmAllBox(){
+  const l=tmAllList(), ch=l.filter(x=>!x.same); if(!l.length) return '';
+  const undo=S.tmUndo && S.tmUndo.me===S.me ? `<div class="row small"><span style="flex:1">Längen übertragen.</span><button class="btn small" data-a="tmAllUndo">Rückgängig</button></div>` : '';
+  if(S.confirm!=='tmall') return `${undo}${ch.length?'<button class="btn" style="align-self:flex-start" data-a="tmAllAsk">Alle Trackman-Längen übertragen</button>':undo?'':'<p class="small muted" style="margin:0">Alle Trackman-Längen sind schon als Distanz eingetragen.</p>'}`;
+  return `<div class="card stack" id="tm-all"><h3>Trackman-Längen übertragen</h3>
+    <p class="small" style="margin:0">Eingetragen wird die übliche Carry-Spanne ohne Fehlschläge. Bisherige Distanzen dieser Schläger werden ersetzt.</p>
+    <div class="tm-tw"><table class="tm-t num"><thead><tr><th>Schläger</th><th>bisher</th><th>neu</th></tr></thead><tbody>${l.map(x=>`<tr><th>${esc(x.c.name)}${x.st.good<5?`<small> nur ${x.st.good} Schl${x.st.good===1?'ag':'äge'}</small>`:''}</th><td>${distTxt(x.v)||'leer'}</td><td>${x.same?'gleich':`<b>${x.st.lo===x.st.hi?x.st.lo:x.st.lo+'–'+x.st.hi} m</b>`}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row"><button class="btn primary" data-a="tmAllDo">${ch.length} Schläger übertragen</button><button class="btn ghost" data-a="tmDelNo">Abbrechen</button></div></div>`;
+}
+function tmAllDo(){
+  const ch=tmAllList().filter(x=>!x.same); S.confirm=null; if(!ch.length){ render(); return; }
+  S.tmUndo={me:S.me, old:ch.map(x=>({id:x.c.id, carry:x.v.carry, dmax:x.v.dmax, lo:x.st.lo, hi:x.st.hi}))};
+  bagEdit(bag=>{ ch.forEach(x=>{ const c=bag.clubs[x.c.id]; c.carry=x.st.lo; c.dmax=x.st.hi; }); }, 0);
+  toast(`${ch.length} Distanzen übertragen`); render();
+}
+function tmAllUndo(){
+  const u=S.tmUndo; S.tmUndo=null; if(!u || u.me!==S.me){ render(); return; }
+  bagEdit(bag=>{ u.old.forEach(o=>{ const c=bag.clubs[o.id]; if(!c || c.carry!==o.lo || c.dmax!==o.hi) return;   // inzwischen von Hand geändert: so lassen
+    ['carry','dmax'].forEach(k=>{ if(o[k]===undefined) delete c[k]; else c[k]=o[k]; }); }); }, 0);
+  toast('Alte Distanzen wiederhergestellt'); render();
+}
 /* ---------- Lochanalyse: wie habe ich jedes Loch in vergangenen Runden gespielt ---------- */
 function holeHistory(courseId){
   const rs=myRounds().filter(r=>courseKey(r)===courseId && r.status==='done' && !r.mem);
@@ -1849,7 +1931,8 @@ const HELP_FUNCS=[
   ['GPS-Distanz zum Green', 'Während der Runde steht unter dem Lochkopf die GPS-Distanz bis Anfang, Mitte und Ende des Greens. Dafür braucht jedes Loch einmal seine Green-Punkte. Du setzt sie entweder vor Ort (beim Green stehen und Anfang, Mitte oder Ende antippen) oder zu Hause auf dem Luftbild von swisstopo: unter «Plätze» beim Platz auf «Greens für die GPS-Distanz setzen», oder während der Runde über «Auf dem Luftbild setzen». Die Punkte werden online gesichert und gelten für alle Spieler.'],
   ['Hindernisse', 'Auf dem Luftbild wählst du «Hindernisse», dann Bunker, Wasser oder Aus. Tippe auf den Anfang und das Ende. Während der Runde zeigt die GPS-Karte, wie weit es bis zum Hindernis ist und wie weit bis drüber. Angezeigt werden nur Hindernisse zwischen dir und dem Green.'],
   ['Schlaglänge messen', 'In der GPS-Karte auf «Schlag messen» tippen, wenn du beim Ball stehst, den Schläger wählen und beim nächsten Ball «Ball hier» tippen. «Weiter» misst gleich den nächsten Schlag. Die Längen landen in der Runde und beim Schläger im Bag. Dort kannst du sie als Distanz übernehmen. GPS misst die ganze Länge mit Rollen.'],
-  ['Trackman einlesen', 'Unter «Bag» auf «Trackman-Schläge einlesen». Du wählst eine CSV-Datei oder fügst den Text aus der Trackman-App ein. Doppelte Schläge lässt die App aus. Beim Schläger siehst du danach Carry, Total und, wenn die Seite dabei ist, deine Streuung. Sehr kurze Fehlschläge (unter 60 % des mittleren Carry) zählen nicht mit. Mit einem Tipp übernimmst du die Spanne als Distanz.'],
+  ['Trackman einlesen', 'Unter «Bag» auf «Schläge einlesen». Du wählst eine CSV-Datei oder fügst den Text aus der Trackman-App ein. Doppelte Schläge lässt die App aus. Beim Schläger siehst du danach Carry, Total und, wenn die Seite dabei ist, deine Streuung. Sehr kurze Fehlschläge (unter 60 % des mittleren Carry) zählen nicht mit. Mit einem Tipp übernimmst du die Spanne als Distanz. Schläger mit Trackman-Daten haben im Bag ein kleines Zeichen vor der Distanz.'],
+  ['Trackman-Übersicht', 'Unter «Bag» auf «Alle Schläge im Bild». Du siehst von oben, wo die Bälle aller Schläger gelandet sind, wahlweise nach Carry oder Gesamtdistanz. Tippe Schläger an, um nur diese zu zeigen, und einen Punkt für die Werte des Schlags. Mit «Alle Trackman-Längen übertragen» trägst du die Spannen bei allen Schlägern auf einmal ein. Vorher siehst du alte und neue Werte.'],
   ['Lochkarte', 'In jeder Runde unter den Kennzahlen: das Luftbild jedes Lochs mit Green, Hindernissen und deinen gemessenen Schlägen samt Länge und Schläger. Während der Runde öffnest du sie in der GPS-Karte.'],
   ['Statistik', 'Durchschnitt, Trend, Fairways, Greens, Putts, Score-Verteilung und eine Handicap-Schätzung. Oben kannst du nach Platz und Zeitraum filtern. Runden auf nicht gespeicherten Plätzen mit gleichem Namen zählen als ein Platz.'],
   ['Lochanalyse', 'Zeigt für jeden Platz und jedes Loch, wie du es bisher gespielt hast: Durchschnitt, beste und schlechteste Ergebnisse, Fairways, Greens, Putts und jede einzelne Runde. Während einer Runde erscheint unter dem Loch deine Bilanz, falls du es schon einmal gespielt hast.'],
@@ -2408,6 +2491,7 @@ function render(){
   else if(v && v.name==='trainGame'){ const g=trainGame(v.id); title=g?esc(g.name):'Training'; back='Training'; html=viewTrainGame(v.id); }
   else if(v && v.name==='trainPlay'){ const t=(store.data.training||{})[v.id]; const g=t&&trainGame(t.game); title=g?esc(g.name):'Training'; back='Training'; html=t&&g?viewTrainPlay({...t, id:v.id}):'<div class="empty"><b>Training nicht gefunden</b></div>'; }
   else if(v && v.name==='trainDone'){ const t=(store.data.training||{})[v.id]; title='Training'; back='Training'; html=t?viewTrainDone({...t, id:v.id}):'<div class="empty"><b>Training nicht gefunden</b></div>'; }
+  else if(v && v.name==='tmMap'){ title='Streuung'; back='Bag'; html=viewTmMap(); }
   else if(v && v.name==='tm'){ title='Trackman'; back='Bag'; html=viewTm(); }
   else if(v && v.name==='bagRestore'){ title='Bag wiederherstellen'; back='Zurück'; html=viewBagRestore(); }
   else if(v && v.name==='best'){ title='Bestenliste'; back='Zurück'; html=viewBest(); }
@@ -4482,6 +4566,14 @@ document.addEventListener('click', e=>{
     case 'bagRestoreOpen': S.view={name:'bagRestore', from:S.view}; bagRestoreLoad(); window.scrollTo(0,0); break;
     case 'bagRestoreDo': bagRestoreDo(v); break;
     case 'tmOpen': S.tm=null; S.view={name:'tm', from:S.view}; render(); window.scrollTo(0,0); break;
+    case 'tmMapOpen': S.confirm=null; S.tmDot=null; S.view={name:'tmMap', from:S.view}; render(); window.scrollTo(0,0); break;
+    case 'tmMode': S.tmMode=v; render(); break;
+    case 'tmSelAll': S.tmSel=[]; S.tmDot=null; render(); break;
+    case 'tmSel': { const o=S.tmSel||[]; S.tmSel=o.includes(v)?o.filter(x=>x!==v):[...o, v]; S.tmDot=null; render(); break; }
+    case 'tmDot': S.tmDot=S.tmDot===v?null:v; render(); break;
+    case 'tmAllAsk': S.confirm='tmall'; render(); document.getElementById('tm-all')?.scrollIntoView({block:'nearest'}); break;
+    case 'tmAllDo': tmAllDo(); break;
+    case 'tmAllUndo': tmAllUndo(); break;
     case 'tmCheck': tmCheck(document.getElementById('tm-text')?.value||''); break;
     case 'tmSave': tmSave(); break;
     case 'tmTake': tmTake(v); break;
