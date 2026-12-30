@@ -582,6 +582,20 @@ table.cmp-t td:first-child{white-space:normal;min-width:120px}
 .stage.play.map{height:clamp(320px,52svh,520px)}
 .stage-hint{position:absolute;left:70px;top:74px;z-index:2;max-width:calc(100% - 84px)} .stage-hint:empty{display:none}
 .stage-hint span,.stage-hint button{display:block;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;font-weight:600;line-height:1.25;padding:9px 13px;border-radius:16px;text-align:left}
+.stage .gm-ctrl button{display:flex;align-items:center;justify-content:center} .gm-ctrl svg{width:19px;height:19px}
+.stage-sw{position:absolute;right:14px;bottom:90px;z-index:2} .stage-act:empty+.stage-sw{bottom:36px} .stage-bar .stage-sw{display:none}
+.hole-pics .btn{border:1px solid var(--line,currentColor)}
+@media (max-height:700px){ .stage-sw,.stage-act:empty+.stage-sw{right:auto;left:14px;bottom:36px} }
+.hole-pics{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto}
+.zoom .air-b{right:auto;left:12px}
+body.air-on{overflow:hidden}
+.air{position:fixed;inset:0;z-index:58;background:#0B130E}
+.air .stage.play.map{position:absolute;inset:0;margin:0;height:100%}
+.air .stage-top{top:calc(14px + env(safe-area-inset-top,0px))} .air .gm-ctrl{top:calc(72px + env(safe-area-inset-top,0px))} .air .stage-hint{top:calc(74px + env(safe-area-inset-top,0px))}
+.air .gm-attr{bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+.air-bar{position:absolute;left:14px;right:14px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.air-tees{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:0 1 auto} .air-tees .pill{flex:0 0 auto;padding:0 12px;font-size:14px} .air-tees .pill[aria-pressed="true"]{background:#12291F;color:#fff}
+.air-bar .pill:disabled{opacity:.45} .pill.flip svg{transform:rotate(180deg)}
 .stage-hint{pointer-events:none} .stage-hint button{min-height:44px;pointer-events:auto}
 .shot-l.solid{stroke-dasharray:none;stroke-width:2.5}
 .gm-tg{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#F2C230 0 3px,transparent 4px);border:3px solid #F2C230;box-shadow:0 0 3px rgba(0,0,0,.8),inset 0 0 3px rgba(0,0,0,.6)}
@@ -755,7 +769,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.51', APP_DATE = '30.12.2026';
+const APP_VERSION = '3.52', APP_DATE = '30.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -782,7 +796,7 @@ const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* ---------- Speicher: localStorage dieses Browsers + Sicherung in der Datei ----------
    Dauerhaft im Browser: Runden, eigene Plätze, eigene Lochbilder, Profil (HCP-Index, Herren/Damen).
    Nur im Arbeitsspeicher: Gastrunden, Eingaben in Formularen, Filter, aktuelle Ansicht.
-   Netzwerk: keines. Die Content-Security-Policy im Kopf sperrt jede Verbindung, ausser zu swisstopo (Luftbild und Ortssuche beim Setzen der Greens, Luftbild auf Moossee 6 Loch und Aaretal). */
+   Netzwerk: keines. Die Content-Security-Policy im Kopf sperrt jede Verbindung, ausser zu swisstopo (Luftbild und Ortssuche beim Setzen der Greens, Luftbild der Löcher). */
 const KEY = 'golfsc-data';
 const SHELL = '<header class="top"><div class="in" id="hdr"></div></header>\n<main class="wrap" id="app"></main>\n<nav class="tabs" aria-label="Hauptnavigation"><div class="in" id="tabs"></div></nav>\n<div id="toast" class="toast" hidden></div>\n';
 const clone = o => JSON.parse(JSON.stringify(o||{}));
@@ -1107,7 +1121,7 @@ function privacyCard(){
   const cf = S.confirm==='wipe';
   return `<div class="card stack"><h3>Datenschutz</h3>
     <ul class="info-list small">
-      <li>Die App verbindet sich nur mit ihrer eigenen Adresse. Einzige Ausnahme ist swisstopo, der Kartendienst des Bundes: Beim Setzen der Greens und auf den Runden vom Moossee 6 Loch und von Aaretal, wo das Luftbild als Lochbild dient, lädt die App Kartenbilder von wmts.geo.admin.ch, und die Ortssuche fragt api3.geo.admin.ch. Dein Standort wird dabei nicht übermittelt. Eine Content-Security-Policy sperrt alle anderen Seiten und Dienste.</li>
+      <li>Die App verbindet sich nur mit ihrer eigenen Adresse. Einzige Ausnahme ist swisstopo, der Kartendienst des Bundes: Beim Setzen der Greens und überall, wo du das Luftbild eines Lochs anzeigst, lädt die App Kartenbilder von wmts.geo.admin.ch, und die Ortssuche fragt api3.geo.admin.ch. Dein Standort wird dabei nicht übermittelt. Eine Content-Security-Policy sperrt alle anderen Seiten und Dienste.</li>
       <li>Auf diesem Gerät (localStorage): Runden, Profile, eigene Plätze.${storageKB()!=null?` Belegt: ${storageKB()} KB.`:''}</li>
       <li>Online-Sicherung: Runden, Profile und eigene Plätze liegen zusätzlich in deinem Netlify-Konto (Netlify Blobs). Jedes Konto hat ein eigenes Passwort, gespeichert nur als verschlüsselter Hash. Andere sehen deine Runden nur mit deiner Freigabe, der Admin sieht alle. Gäste werden nicht online gespeichert.</li>
       <li>Nur im Arbeitsspeicher: Übungsrunden, Formulareingaben, Filter. Die Anmeldung nur, wenn «Auf diesem Gerät angemeldet bleiben» aus ist. Das Passwort selbst wird nie gespeichert.</li>
@@ -2035,7 +2049,7 @@ const HELP_FUNCS=[
   ['Darstellung', 'Mit dem Sonnen-Knopf oben wechselst du zwischen Standard (dunkelgrün), Hell für die Sonne und Dunkel für den Abend. Die Wahl gilt für dieses Gerät und steht auch unter «Sicherung und Daten».'],
   ['GPS-Distanz zum Green', 'Die App zeigt dir während der Runde neben der Lochnummer, wie weit es von dir bis zur Mitte des Greens ist. Bei Moossee, Wylihof und Aaretal sind alle Greens schon eingetragen, mit Anfang, Mitte und Ende. Die Umrisse stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende, Lizenz ODbL) und vom Luftbild. Liegt ein Green daneben, setzt du es selbst, deine Punkte gehen immer vor. Bei anderen Plätzen setzt du es pro Loch einmal, danach gilt es für alle Runden und alle Spieler. Am einfachsten geht das zu Hause: unter «Plätze» beim Platz auf «Greens bearbeiten», dann auf dem Luftbild von swisstopo auf die Mitte des Greens tippen. Die App springt zum nächsten Loch. Ein gesetztes Green änderst du, indem du das Loch wählst und neu tippst. Anfang und Ende sind freiwillig, damit siehst du auch die Distanz bis vorne und hinten. Auf dem Platz geht es über «Hier setzen» unter dem Loch. Ohne gesetzte Greens läuft alles andere normal.'],
   ['GPS ausblenden', 'Mit dem runden Zielkreuz oben auf der Lochseite blendest du alle GPS-Anzeigen und GPS-Knöpfe aus, und die App fragt den Standort nicht mehr ab. Auf dem Luftbild kannst du trotzdem messen, dann vom Abschlag aus. Nochmals antippen holt alles zurück. Die App merkt sich deine Wahl auf diesem Gerät.'],
-  ['Luftbild bei Moossee 6 Loch und Aaretal', 'Hier zeigt die App bei jedem Loch das Luftbild. Green und Abschlag sind schon eingetragen. Jeder Tipp auf das Bild misst die Distanz zu diesem Ziel und von dort bis zum Green. Den gelben Messpunkt kannst du auch mit dem Finger verschieben. Mit eingeschaltetem GPS misst die App von deinem Standort aus, ohne GPS oder mit ausgeblendetem GPS vom Abschlag. Korrigieren kannst du die Punkte unter «Plätze» bei «Greens bearbeiten». Das Luftbild braucht Empfang.'],
+  ['Luftbild und Lochbild', 'Mit dem Knopf «Luftbild» oder «Lochbild» wechselst du auf der Lochseite die Ansicht, die App merkt sich das pro Platz. Bei Moossee 6 Loch und Aaretal kommt zuerst das Luftbild, sonst das Lochbild. Der Knopf unter dem Minus zeigt das Luftbild im Vollbild. Unter «Plätze» findest du beide Ansichten bei jedem Loch. Green und Abschlag sind schon eingetragen. Jeder Tipp auf das Bild misst die Distanz zu diesem Ziel und von dort bis zum Green. Den gelben Messpunkt kannst du auch mit dem Finger verschieben. Mit eingeschaltetem GPS misst die App von deinem Standort aus, ohne GPS oder mit ausgeblendetem GPS vom Abschlag. Korrigieren kannst du die Punkte unter «Plätze» bei «Greens bearbeiten». Das Luftbild braucht Empfang.'],
   ['Hindernisse', 'Auf dem Luftbild wählst du «Hindernisse», dann Bunker, Wasser oder Aus. Tippe auf den Anfang und das Ende. Während der Runde zeigt die GPS-Karte, wie weit es bis zum Hindernis ist und wie weit bis drüber. Angezeigt werden nur Hindernisse zwischen dir und dem Green.'],
   ['Schlaglänge messen', 'In der GPS-Karte auf «Schlag messen» tippen, wenn du beim Ball stehst, den Schläger wählen und beim nächsten Ball «Ball hier» tippen. «Weiter» misst gleich den nächsten Schlag. Die Längen landen in der Runde und beim Schläger im Bag. Dort kannst du sie als Distanz übernehmen. GPS misst die ganze Länge mit Rollen.'],
   ['Trackman einlesen', 'Unter «Bag» auf «Schläge einlesen». Du wählst eine CSV-Datei oder fügst den Text aus der Trackman-App ein. Doppelte Schläge lässt die App aus. Beim Schläger siehst du danach Carry, Total und, wenn die Seite dabei ist, deine Streuung. Sehr kurze Fehlschläge (unter 60 % des mittleren Carry) zählen nicht mit. Mit einem Tipp übernimmst du die Spanne als Distanz. Schläger mit Trackman-Daten haben im Bag ein kleines Zeichen vor der Distanz.'],
@@ -2703,12 +2717,12 @@ function render(){
   else if(S.tab==='bag'){ title='Mein Bag'; html=viewBag(); }
   else if(S.tab==='courses'){ title='Golfplätze'; html=viewCourses(); }
   const onHole = !who && !v && S.tab==='play' && !!activeGroupRounds().length, onHome = !who && !v && S.tab==='home';
-  document.body.classList.toggle('on-map', onHole||onHome); document.body.classList.toggle('on-hole', onHole);
+  document.body.classList.toggle('on-map', onHole||onHome); document.body.classList.toggle('on-hole', onHole); document.body.classList.toggle('air-on', !!S.air&&!who);
   const mp=meProf();
   $('#hdr').innerHTML = (back?`<button class="back" data-a="back" aria-label="${back==='Zurück'||back==='Abbrechen'?back:'Zurück zu '+back}">${ICON_BACK}</button>`:'') + `<h1 class="${back?'sub':''}">${title}</h1>`
     + syncPill() + (who||back?'':`<button class="hdr-help hdr-best" data-a="openBest" aria-label="Bestenliste">${TROPHY}</button>`) + `<button class="hdr-help" data-a="themeCycle" aria-label="Darstellung wechseln, aktuell ${esc((THEMES.find(x=>x[0]===themeNow())||[])[1]||'')}">${THEME_ICON}</button><button class="hdr-help" data-a="openHelp" aria-label="Hilfe und Begriffe">?</button>` + (who||!mp ? '' : `<button class="hdr-who" data-a="who" aria-label="Profil wechseln, aktuell ${esc(mp.name)}">${avatar(mp)}</button>`);
   const y = window.scrollY;
-  $('#app').innerHTML = (who?'':asBar()) + html + `<p class="ver">Golf Scorecard · Version ${APP_VERSION} vom ${APP_DATE}</p>`;
+  $('#app').innerHTML = (who?'':asBar()) + html + (S.air&&!who?viewAir():'') + `<p class="ver">Golf Scorecard · Version ${APP_VERSION} vom ${APP_DATE}</p>`;
   window.scrollTo(0, y);   // Seite bleibt, wo sie war
   if(GPS.watch!=null && !document.getElementById('gps-box') && !(document.getElementById('gm') && S.view && S.view.name==='greenMap')) gpsStop(true);
   gmInit(); startHero();
@@ -2854,14 +2868,42 @@ function recText(h, rec, ch){
   const dots = rec ? Array(Math.abs(rec)).fill(`<i class="dot ${rec<0?'minus':''}"></i>`).join('') : '';
   return `<div class="recv">${dots}<span>${rec>0?`${rec} Vorgabeschl${rec>1?'äge':'ag'} · Netto-Par ${h.par+rec}`:rec<0?`${-rec} Schlag zurück`:'Kein Vorgabeschlag'} ${ht('vorgabe')}</span></div>`;
 }
-/* Lochbild als Bühne oben. Plätze in MAP_COURSES haben keinen massstäblichen Lochplan und zeigen das Luftbild mit Messung.
+/* Lochbild als Bühne oben. Mit «Luftbild» / «Lochbild» wird umgeschaltet, die Wahl bleibt pro Platz auf dem Gerät (golfsc-stage).
+   Plätze in MAP_COURSES zeigen zuerst das Luftbild, die übrigen zuerst das Lochbild.
    Löcher ohne beides zeigen kein Bild. */
 const MAP_COURSES=['moossee6','aaretal9','aaretal18'];
 const gpsHidden = () => !!ls('golfsc-gpshide');
+const hasAir = cid => !!GREEN_LOOPS[cid];
+function stageMode(cid, n){
+  const pic=!!holeInfo(cid, n).pic; if(!hasAir(cid)) return 'pic'; if(!pic) return 'map';
+  return (ls('golfsc-stage')||{})[cid] || (MAP_COURSES.includes(cid)?'map':'pic');
+}
+const ICON_FULL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+const ICON_SMALL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+function stageSwitch(cid, n){
+  if(!hasAir(cid) || !holeInfo(cid, n).pic) return ''; const map=stageMode(cid, n)==='map';
+  return `<div class="stage-sw"><button class="pill" data-a="stageMode" data-c="${esc(cid)}" data-v="${map?'pic':'map'}" aria-label="Zum ${map?'Lochbild':'Luftbild'} wechseln">${map?'Lochbild':'Luftbild'}</button></div>`;
+}
+function airMap(cid, n, teeName, full){
+  return `<div class="gm" id="gm" data-stage="1" data-c="${esc(cid)}" data-n="${n}" data-t="${esc(teeName||'')}" aria-label="Luftbild von Loch ${n}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
+      <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button><button data-a="${full?'airClose':'airOpen'}" data-c="${esc(cid)}" data-n="${n}" data-t="${esc(teeName||'')}" aria-label="${full?'Vollbild schliessen':'Karte im Vollbild'}">${full?ICON_SMALL:ICON_FULL}</button></div><div class="stage-hint" id="stage-hint"></div><div class="gm-attr">© swisstopo, © OpenStreetMap</div>`;
+}
+/* Luftbild im Vollbild: in der Runde über den Knopf unter dem Minus, unter «Plätze» bei jedem Loch. S.air = {cid, n, tee} */
+function viewAir(){
+  const a=S.air, c=a&&courseById(a.cid), h=c&&c.holes[a.n-1]; if(!h){ S.air=null; return ''; }
+  const free=!!(S.view && S.view.name==='course'), N=c.holes.length;
+  return `<div class="air" role="dialog" aria-label="Luftbild von Loch ${a.n} im Vollbild"><section class="stage play map">${airMap(a.cid, a.n, a.tee, true)}
+    <div class="stage-top"><span class="pill num"><b>Loch ${a.n}</b><small>Par ${h.par}</small></span><span class="spacer"></span><button class="pill" data-a="airClose">✕ Schliessen</button></div>
+    ${free?`<div class="air-bar"><button class="pill ic" data-a="airHole" data-v="${a.n-1}" ${a.n<2?'disabled':''} aria-label="Voriges Loch">${ICON_BACK}</button><div class="air-tees">${c.tees.map(t=>`<button class="pill" data-a="airTee" data-v="${esc(t.name)}" aria-pressed="${t.name===a.tee}">${/^\d+$/.test(t.name)?'Tee ':''}${esc(t.name)}</button>`).join('')}</div><button class="pill ic flip" data-a="airHole" data-v="${a.n+1}" ${a.n>=N?'disabled':''} aria-label="Nächstes Loch">${ICON_BACK}</button></div>`:''}
+  </section></div>`;
+}
+function openAir(cid, n, tee){
+  const c=courseById(cid); if(!c) return; const names=c.tees.map(t=>t.name);
+  if(!names.includes(tee)){ try{ tee=localStorage.getItem('golfsc-meas-tee-'+cid); }catch(e){} if(!names.includes(tee)) tee=(c.tees[longestTee(c)]||{}).name||''; }
+  S.air={cid, n, tee}; render();
+}
 function stagePic(courseId, n, teeName){
-  if(MAP_COURSES.includes(courseId)){
-    return `<div class="gm" id="gm" data-stage="1" data-c="${esc(courseId)}" data-n="${n}" data-t="${esc(teeName||'')}" aria-label="Luftbild von Loch ${n}"><div class="gm-tiles" id="gm-tiles"></div><div class="gm-marks" id="gm-marks"></div></div>
-      <div class="gm-ctrl"><button data-a="gmZoom" data-v="1" aria-label="Hineinzoomen">+</button><button data-a="gmZoom" data-v="-1" aria-label="Herauszoomen">−</button></div><div class="stage-hint" id="stage-hint"></div><div class="gm-attr">© swisstopo, © OpenStreetMap</div>`; }
+  if(stageMode(courseId, n)==='map') return S.air ? '<div class="gm"></div>' : airMap(courseId, n, teeName);
   const x=holeInfo(courseId, n), src=x.own||x.pic; if(!src) return '';
   const geo=x.pic && holeGeo(courseId,n);
   return `<button class="stage-pic tab" data-a="zoomPic" data-c="${esc(courseId)}" data-n="${n}" data-t="${esc(teeName||'')}" aria-label="Lochbild von Loch ${n} gross anzeigen${geo?' und Distanzen messen':''}"><img src="${src}" alt="Lochbild Loch ${n}"></button>`;
@@ -2871,9 +2913,9 @@ const gpsPill = () => { const off=gpsHidden(); return `<button class="pill ic" d
 const themePill = () => `<button class="pill ic" data-a="themeCycle" aria-label="Darstellung wechseln">${THEME_ICON}</button>`;
 function holeStage(courseId, n, teeName, score, rid){
   const pic=stagePic(courseId, n, teeName);
-  return `<section class="${!pic?'stage-bar':MAP_COURSES.includes(courseId)?'stage play map':'stage play'}">${pic}
+  return `<section class="${!pic?'stage-bar':stageMode(courseId, n)==='map'?'stage play map':'stage play'}">${pic}
     <div class="stage-top"><button class="pill ic" data-a="tab" data-v="home" aria-label="Zur Startseite">${ICON_BACK}</button><span class="spacer"></span>${gpsPill()}${themePill()}<button class="pill num" data-a="scoreJump" aria-label="Zum Zwischenstand">${score}</button></div>
-    <div class="stage-act" id="meas-pill" data-n="${n}" data-r="${esc(rid||'')}">${measPill(n, rid)}</div></section>`;
+    <div class="stage-act" id="meas-pill" data-n="${n}" data-r="${esc(rid||'')}">${measPill(n, rid)}</div>${stageSwitch(courseId, n)}</section>`;
 }
 const measPill = (n, rid) => rid && !gpsHidden() && !(GPS.on && GPS.meas && GPS.meas.rid===rid) ? `<button class="pill" data-a="measGo" data-r="${esc(rid)}" data-n="${n}">Schlag messen</button>` : '';
 /* Distanz neben der Lochnummer */
@@ -2931,10 +2973,10 @@ function roundWarn(r){
    Die Position kommt vom Handy (Geolocation), es wird nichts an andere Dienste geschickt. */
 const GPS={on:false, watch:null, pos:null, err:null, edit:false};
 const gpsId = (cid, n) => 'gps-'+String(cid).replace(/[^A-Za-z0-9_-]/g,'').slice(0,50)+'-'+n;
-/* Mitgelieferte Greens je Schleife und Loch: [Anfang, Mitte, Ende] als [Breite, Länge], beim Moossee 6 Loch dazu der Abschlag.
-   Umrisse aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Wylihof Rot vom Luftbild (SWISSIMAGE) abgelesen.
+/* Mitgelieferte Greens je Schleife und Loch: [Anfang, Mitte, Ende] als [Breite, Länge], dazu der hinterste Abschlag und die Liste aller Abschläge in der Reihenfolge der Tees.
+   Umrisse aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL), Wylihof Rot vom Luftbild (SWISSIMAGE) abgelesen. Abschläge aus dem Lochplan, an OpenStreetMap und Luftbild ausgerichtet.
    Selbst gesetzte Punkte gehen immer vor. */
-const GREENS0={"m18":[[[47.026202,7.467191],[47.026054,7.467258],[47.025918,7.467319]],[[47.02423,7.471868],[47.024197,7.471938],[47.024161,7.472015]],[[47.019809,7.470242],[47.019672,7.470386],[47.019561,7.470502]],[[47.017056,7.471608],[47.016963,7.471687],[47.016842,7.47179]],[[47.015715,7.466888],[47.015701,7.466715],[47.015692,7.4666]],[[47.018459,7.469973],[47.018584,7.470064],[47.018704,7.470152]],[[47.022542,7.468589],[47.02261,7.468629],[47.022681,7.468671]],[[47.02553,7.465626],[47.025619,7.465542],[47.025701,7.465465]],[[47.026766,7.463872],[47.026813,7.463815],[47.0269,7.463709]],[[47.023093,7.467292],[47.023002,7.467452],[47.022911,7.467611]],[[47.020212,7.466795],[47.020113,7.466875],[47.020018,7.466952]],[[47.018007,7.467898],[47.017901,7.467893],[47.017831,7.46789]],[[47.01571,7.465967],[47.015608,7.465928],[47.015471,7.465875]],[[47.015265,7.472192],[47.015208,7.472419],[47.015156,7.472628]],[[47.018542,7.471006],[47.018582,7.470884],[47.018643,7.470698]],[[47.023408,7.47186],[47.02351,7.471971],[47.023645,7.472119]],[[47.024337,7.46903],[47.02437,7.468857],[47.024406,7.468668]],[[47.027054,7.464628],[47.027146,7.464469],[47.027233,7.464319]]],"m9":[[[47.028328,7.453293],[47.02837,7.453216],[47.028418,7.453128]],[[47.028183,7.449086],[47.02818,7.44885],[47.028178,7.448655]],[[47.027506,7.451916],[47.027471,7.452112],[47.027435,7.452314]],[[47.024931,7.450166],[47.024877,7.449982],[47.024825,7.449803]],[[47.025728,7.450878],[47.025755,7.450948],[47.025805,7.451079]],[[47.027189,7.448328],[47.027163,7.448085],[47.02714,7.447873]],[[47.02886,7.451334],[47.028748,7.451423],[47.028659,7.451494]],[[47.028663,7.454117],[47.028613,7.454301],[47.028565,7.454475]],[[47.028705,7.458744],[47.028702,7.458964],[47.0287,7.459161]]],"m6":[[[47.024212,7.464488],[47.024152,7.464611],[47.024091,7.464735],[47.024901,7.463086]],[[47.025056,7.46227],[47.025122,7.462189],[47.025197,7.462097],[47.024488,7.462968]],[[47.026039,7.460029],[47.026041,7.459896],[47.026043,7.459751],[47.026017,7.461714]],[[47.025877,7.458774],[47.025795,7.458691],[47.025706,7.458602],[47.026612,7.459513]],[[47.025492,7.460529],[47.025497,7.460726],[47.025502,7.460919],[47.025442,7.458714]],[[47.025655,7.461527],[47.025708,7.461575],[47.025771,7.461633],[47.024939,7.460868]]],"wyG":[[[47.227257,7.595798],[47.227363,7.595966],[47.22746,7.59612]],[[47.228848,7.599902],[47.228891,7.60008],[47.228933,7.600251]],[[47.227692,7.598249],[47.227634,7.598121],[47.227575,7.597989]],[[47.225842,7.602728],[47.225795,7.602904],[47.225758,7.603041]],[[47.226055,7.605143],[47.226121,7.605319],[47.226187,7.605495]],[[47.227263,7.599886],[47.227296,7.599688],[47.227329,7.599495]],[[47.22927,7.601293],[47.229389,7.601358],[47.229506,7.601422]],[[47.228223,7.595589],[47.228165,7.59543],[47.22811,7.595278]],[[47.227459,7.591437],[47.227402,7.591251],[47.227348,7.591074]]],"wyB":[[[47.229091,7.594706],[47.229187,7.59489],[47.229281,7.59507]],[[47.23018,7.60077],[47.230196,7.600951],[47.230213,7.601142]],[[47.229842,7.60505],[47.229774,7.605173],[47.229708,7.605293]],[[47.229941,7.602624],[47.229977,7.60246],[47.230016,7.602283]],[[47.226262,7.606479],[47.226172,7.606677],[47.226089,7.606859]],[[47.223773,7.60339],[47.223659,7.603332],[47.223546,7.603275]],[[47.224827,7.602938],[47.224952,7.602966],[47.225052,7.602988]],[[47.22623,7.597437],[47.226272,7.597205],[47.22631,7.596995]],[[47.225277,7.592329],[47.225221,7.59215],[47.225166,7.591973]]],"wyR":[[[47.220886,7.590442],[47.22077,7.590366],[47.220645,7.590284]],[[47.223425,7.589131],[47.22359,7.589104],[47.223715,7.589083]],[[47.225579,7.587601],[47.225712,7.587547],[47.225843,7.587494]],[[47.221811,7.588361],[47.221667,7.588402],[47.221494,7.588451]],[[47.221736,7.586751],[47.221804,7.586654],[47.221899,7.586518]],[[47.220651,7.588462],[47.22059,7.588602],[47.220518,7.588767]],[[47.222367,7.594595],[47.222503,7.594595],[47.222612,7.594594]],[[47.221985,7.592936],[47.221867,7.592739],[47.221765,7.592568]],[[47.224292,7.591808],[47.224399,7.591775],[47.224477,7.59175]]],"aa":[[[46.813658,7.579393],[46.81376,7.579348],[46.813866,7.5793],[46.812539,7.583084],[[46.812539,7.583084],[46.812528,7.582927],[46.812605,7.58251],[46.812598,7.582379]]],[[46.811586,7.580006],[46.811471,7.580133],[46.811375,7.580239],[46.814019,7.578682],[[46.814019,7.578682],[46.813655,7.578842],[46.813436,7.578865],[46.813262,7.578934]]],[[46.811186,7.581629],[46.81119,7.581843],[46.811192,7.581965],[46.811151,7.579937],[[46.811151,7.579937],[46.81117,7.580189],[46.811166,7.580241],[46.811121,7.580435]]],[[46.810579,7.582257],[46.81047,7.582259],[46.810373,7.58226],[46.811413,7.582242],[[46.811413,7.582242],[46.811237,7.582262],[46.811237,7.582262],[46.811094,7.582295]]],[[46.810797,7.580536],[46.810846,7.580406],[46.810897,7.580272],[46.810283,7.581896],[[46.810283,7.581896],[46.810302,7.58165],[46.810332,7.581594],[46.810432,7.581413]]],[[46.812932,7.578357],[46.813044,7.578316],[46.81315,7.578277],[46.810676,7.579997],[[46.810676,7.579997],[46.810864,7.579728],[46.811044,7.579567],[46.811183,7.579489]]],[[46.813734,7.578355],[46.813822,7.578405],[46.813908,7.578453],[46.812719,7.577789],[[46.812719,7.577789],[46.813033,7.577726],[46.813191,7.577774],[46.813312,7.577861]]],[[46.814541,7.582422],[46.814576,7.582605],[46.814601,7.582733],[46.814074,7.578389],[[46.814074,7.578389],[46.81406,7.57853],[46.814117,7.578779],[46.814213,7.579229]]],[[46.812918,7.582203],[46.812821,7.582238],[46.812719,7.582275],[46.814132,7.581767],[[46.814132,7.581767],[46.81407,7.581786],[46.813956,7.581823],[46.813956,7.581823]]]]};
+const GREENS0={"m18":[[[47.026202,7.467191],[47.026054,7.467258],[47.025918,7.467319],[47.027946,7.464229],[[47.027946,7.464229],[47.027862,7.464503],[47.027767,7.464986],[47.027693,7.465105]]],[[47.02423,7.471868],[47.024197,7.471938],[47.024161,7.472015],[47.025034,7.467631],[[47.025034,7.467631],[47.024868,7.467829],[47.025099,7.468421],[47.02507,7.468564]]],[[47.019809,7.470242],[47.019672,7.470386],[47.019561,7.470502],[47.023362,7.470645],[[47.023362,7.470645],[47.023208,7.470282],[47.023006,7.469826],[47.022895,7.469758]]],[[47.017056,7.471608],[47.016963,7.471687],[47.016842,7.47179],[47.018354,7.470498],[[47.018354,7.470498],[47.018172,7.470451],[47.018172,7.470451],[47.017954,7.470317]]],[[47.015715,7.466888],[47.015701,7.466715],[47.015692,7.4666],[47.015835,7.472543],[[47.015835,7.472543],[47.016013,7.472124],[47.016091,7.471515],[47.016088,7.471445]]],[[47.018459,7.469973],[47.018584,7.470064],[47.018704,7.470152],[47.016107,7.466761],[[47.016107,7.466761],[47.01623,7.466892],[47.016298,7.467394],[47.016374,7.467497]]],[[47.022542,7.468589],[47.02261,7.468629],[47.022681,7.468671],[47.019385,7.469286],[[47.019385,7.469286],[47.019673,7.469237],[47.019779,7.468552],[47.019867,7.46842]]],[[47.02553,7.465626],[47.025619,7.465542],[47.025701,7.465465],[47.022924,7.468354],[[47.022924,7.468354],[47.023097,7.468155],[47.023332,7.468048],[47.023432,7.467944]]],[[47.026766,7.463872],[47.026813,7.463815],[47.0269,7.463709],[47.025771,7.465099],[[47.025771,7.465099],[47.025895,7.464983],[47.025895,7.464983],[47.025948,7.464742]]],[[47.023093,7.467292],[47.023002,7.467452],[47.022911,7.467611],[47.025892,7.464236],[[47.025892,7.464236],[47.025782,7.464409],[47.025685,7.464517],[47.025271,7.464392]]],[[47.020212,7.466795],[47.020113,7.466875],[47.020018,7.466952],[47.022722,7.467936],[[47.022722,7.467936],[47.022603,7.467697],[47.022597,7.467387],[47.022546,7.467153]]],[[47.018007,7.467898],[47.017901,7.467893],[47.017831,7.46789],[47.019286,7.467991],[[47.019286,7.467991],[47.019132,7.468142],[47.019045,7.468126],[47.018892,7.468329]]],[[47.01571,7.465967],[47.015608,7.465928],[47.015471,7.465875],[47.017693,7.46834],[[47.017693,7.46834],[47.017515,7.468225],[47.017515,7.468225],[47.017426,7.467829]]],[[47.015265,7.472192],[47.015208,7.472419],[47.015156,7.472628],[47.015229,7.466268],[[47.015229,7.466268],[47.015182,7.466663],[47.015117,7.467249],[47.015118,7.46746]]],[[47.018542,7.471006],[47.018582,7.470884],[47.018643,7.470698],[47.015954,7.472351],[[47.015954,7.472351],[47.016115,7.47218],[47.016422,7.472433],[47.016561,7.472463]]],[[47.023408,7.47186],[47.02351,7.471971],[47.023645,7.472119],[47.019628,7.471514],[[47.019628,7.471514],[47.019849,7.471117],[47.020258,7.470606],[47.020369,7.470449]]],[[47.024337,7.46903],[47.02437,7.468857],[47.024406,7.468668],[47.023877,7.471417],[[47.023877,7.471417],[47.023778,7.470943],[47.02364,7.470713],[47.023667,7.470607]]],[[47.027054,7.464628],[47.027146,7.464469],[47.027233,7.464319],[47.024438,7.467767],[[47.024438,7.467767],[47.02455,7.46764],[47.024812,7.467492],[47.024902,7.467389]]]],"m9":[[[47.028328,7.453293],[47.02837,7.453216],[47.028418,7.453128],[47.028229,7.459363],[[47.028229,7.459363],[47.028234,7.459198],[47.028072,7.458467],[47.028077,7.458289]]],[[47.028183,7.449086],[47.02818,7.44885],[47.028178,7.448655],[47.027833,7.453023],[[47.027833,7.453023],[47.027872,7.452525],[47.027872,7.452525],[47.028224,7.452415]]],[[47.027506,7.451916],[47.027471,7.452112],[47.027435,7.452314],[47.027991,7.450071],[[47.027991,7.450071],[47.027782,7.450271],[47.027782,7.450271],[47.027653,7.450479]]],[[47.024931,7.450166],[47.024877,7.449982],[47.024825,7.449803],[47.027002,7.452489],[[47.027002,7.452489],[47.026931,7.452406],[47.026574,7.452538],[47.026477,7.452423]]],[[47.025728,7.450878],[47.025755,7.450948],[47.025805,7.451079],[47.025273,7.44895],[[47.025273,7.44895],[47.025129,7.449325],[47.025129,7.449325],[47.025447,7.449301]]],[[47.027189,7.448328],[47.027163,7.448085],[47.02714,7.447873],[47.026669,7.451785],[[47.026669,7.451785],[47.02674,7.451632],[47.026966,7.451282],[47.026988,7.451135]]],[[47.02886,7.451334],[47.028748,7.451423],[47.028659,7.451494],[47.027315,7.447582],[[47.027315,7.447582],[47.027584,7.447753],[47.02784,7.447844],[47.028111,7.44802]]],[[47.028663,7.454117],[47.028613,7.454301],[47.028565,7.454475],[47.029267,7.451919],[[47.029267,7.451919],[47.029229,7.452055],[47.02901,7.452201],[47.028986,7.452289]]],[[47.028705,7.458744],[47.028702,7.458964],[47.0287,7.459161],[47.029125,7.454209],[[47.029125,7.454209],[47.029107,7.454394],[47.029093,7.45493],[47.029081,7.45506]]]],"m6":[[[47.024212,7.464488],[47.024152,7.464611],[47.024091,7.464735],[47.024901,7.463086]],[[47.025056,7.46227],[47.025122,7.462189],[47.025197,7.462097],[47.024488,7.462968]],[[47.026039,7.460029],[47.026041,7.459896],[47.026043,7.459751],[47.026017,7.461714]],[[47.025877,7.458774],[47.025795,7.458691],[47.025706,7.458602],[47.026612,7.459513]],[[47.025492,7.460529],[47.025497,7.460726],[47.025502,7.460919],[47.025442,7.458714]],[[47.025655,7.461527],[47.025708,7.461575],[47.025771,7.461633],[47.024939,7.460868]]],"wyG":[[[47.227257,7.595798],[47.227363,7.595966],[47.22746,7.59612],[47.225541,7.591948],[[47.225541,7.591948],[47.225629,7.592203],[47.225852,7.592381],[47.225937,7.592597]]],[[47.228848,7.599902],[47.228891,7.60008],[47.228933,7.600251],[47.227707,7.59519],[[47.227707,7.59519],[47.227725,7.595551],[47.227707,7.596035],[47.227772,7.596267]]],[[47.227692,7.598249],[47.227634,7.598121],[47.227575,7.597989],[47.228346,7.599672],[[47.228346,7.599672],[47.228308,7.599595],[47.228295,7.599609],[47.228225,7.599326]]],[[47.225842,7.602728],[47.225795,7.602904],[47.225758,7.603041],[47.227389,7.596875],[[47.227389,7.596875],[47.227369,7.5971],[47.227144,7.59755],[47.227104,7.597828]]],[[47.226055,7.605143],[47.226121,7.605319],[47.226187,7.605495],[47.225398,7.603362],[[47.225398,7.603362],[47.225467,7.603606],[47.225472,7.603634],[47.22553,7.60378]]],[[47.227263,7.599886],[47.227296,7.599688],[47.227329,7.599495],[47.226436,7.605282],[[47.226436,7.605282],[47.226628,7.604403],[47.226713,7.60396],[47.226741,7.603785]]],[[47.22927,7.601293],[47.229389,7.601358],[47.229506,7.601422],[47.227243,7.598703],[[47.227243,7.598703],[47.227304,7.598884],[47.227499,7.599107],[47.227612,7.599268]]],[[47.228223,7.595589],[47.228165,7.59543],[47.22811,7.595278],[47.22994,7.601901],[[47.22994,7.601901],[47.229821,7.601285],[47.229842,7.600606],[47.229792,7.600368]]],[[47.227459,7.591437],[47.227402,7.591251],[47.227348,7.591074],[47.228818,7.595573],[[47.228818,7.595573],[47.22875,7.595359],[47.228609,7.594888],[47.228576,7.594757]]]],"wyB":[[[47.229091,7.594706],[47.229187,7.59489],[47.229281,7.59507],[47.227903,7.590628],[[47.227903,7.590628],[47.227942,7.590855],[47.228089,7.591108],[47.228119,7.591334]]],[[47.23018,7.60077],[47.230196,7.600951],[47.230213,7.601142],[47.228814,7.594815],[[47.228814,7.594815],[47.228917,7.595137],[47.229293,7.595598],[47.229353,7.595809]]],[[47.229842,7.60505],[47.229774,7.605173],[47.229708,7.605293],[47.23052,7.600812],[[47.23052,7.600812],[47.230512,7.601037],[47.230535,7.60144],[47.23051,7.601671]]],[[47.229941,7.602624],[47.229977,7.60246],[47.230016,7.602283],[47.22945,7.604838],[[47.22945,7.604838],[47.229575,7.604554],[47.229502,7.604329],[47.229632,7.604208]]],[[47.226262,7.606479],[47.226172,7.606677],[47.226089,7.606859],[47.229371,7.601763],[[47.229371,7.601763],[47.229261,7.601973],[47.228741,7.602736],[47.228636,7.60284]]],[[47.223773,7.60339],[47.223659,7.603332],[47.223546,7.603275],[47.225922,7.606287],[[47.225922,7.606287],[47.225877,7.606213],[47.225777,7.605834],[47.225742,7.605786]]],[[47.224827,7.602938],[47.224952,7.602966],[47.225052,7.602988],[47.223616,7.602696],[[47.223616,7.602696],[47.223689,7.602717],[47.22369,7.602695],[47.223794,7.602722]]],[[47.22623,7.597437],[47.226272,7.597205],[47.22631,7.596995],[47.223782,7.60237],[[47.223782,7.60237],[47.224336,7.602294],[47.224679,7.60209],[47.224827,7.601945]]],[[47.225277,7.592329],[47.225221,7.59215],[47.225166,7.591973],[47.226673,7.597089],[[47.226673,7.597089],[47.226577,7.596483],[47.226421,7.596155],[47.226356,7.595962]]]],"wyR":[[[47.220886,7.590442],[47.22077,7.590366],[47.220645,7.590284],[47.224388,7.590917],[[47.224388,7.590917],[47.22432,7.590944],[47.224042,7.591206],[47.22395,7.591226]]],[[47.223425,7.589131],[47.22359,7.589104],[47.223715,7.589083],[47.22031,7.588943],[[47.22031,7.588943],[47.220538,7.589091],[47.220807,7.58923],[47.220886,7.589263]]],[[47.225579,7.587601],[47.225712,7.587547],[47.225843,7.587494],[47.2221,7.589027],[[47.2221,7.589027],[47.222572,7.58881],[47.222854,7.588761],[47.222923,7.588724]]],[[47.221811,7.588361],[47.221667,7.588402],[47.221494,7.588451],[47.225214,7.587056],[[47.225214,7.587056],[47.22501,7.586884],[47.224764,7.586654],[47.224684,7.586715]]],[[47.221736,7.586751],[47.221804,7.586654],[47.221899,7.586518],[47.221027,7.588552],[[47.221027,7.588552],[47.221073,7.588455],[47.22119,7.588246],[47.221218,7.588163]]],[[47.220651,7.588462],[47.22059,7.588602],[47.220518,7.588767],[47.222364,7.585175],[[47.222364,7.585175],[47.22224,7.585356],[47.222114,7.585541],[47.222017,7.585656]]],[[47.222367,7.594595],[47.222503,7.594595],[47.222612,7.594594],[47.220301,7.589506],[[47.220301,7.589506],[47.220331,7.589612],[47.220424,7.590226],[47.220464,7.590368]]],[[47.221985,7.592936],[47.221867,7.592739],[47.221765,7.592568],[47.223075,7.594755],[[47.223075,7.594755],[47.223019,7.59465],[47.223008,7.593855],[47.222937,7.593781]]],[[47.224292,7.591808],[47.224399,7.591775],[47.224477,7.59175],[47.22107,7.591303],[[47.22107,7.591303],[47.221184,7.591591],[47.221257,7.591619],[47.221444,7.591795]]]],"aa":[[[46.813658,7.579393],[46.81376,7.579348],[46.813866,7.5793],[46.812539,7.583084],[[46.812539,7.583084],[46.812528,7.582927],[46.812605,7.58251],[46.812598,7.582379]]],[[46.811586,7.580006],[46.811471,7.580133],[46.811375,7.580239],[46.814019,7.578682],[[46.814019,7.578682],[46.813655,7.578842],[46.813436,7.578865],[46.813262,7.578934]]],[[46.811186,7.581629],[46.81119,7.581843],[46.811192,7.581965],[46.811151,7.579937],[[46.811151,7.579937],[46.81117,7.580189],[46.811166,7.580241],[46.811121,7.580435]]],[[46.810579,7.582257],[46.81047,7.582259],[46.810373,7.58226],[46.811413,7.582242],[[46.811413,7.582242],[46.811237,7.582262],[46.811237,7.582262],[46.811094,7.582295]]],[[46.810797,7.580536],[46.810846,7.580406],[46.810897,7.580272],[46.810283,7.581896],[[46.810283,7.581896],[46.810302,7.58165],[46.810332,7.581594],[46.810432,7.581413]]],[[46.812932,7.578357],[46.813044,7.578316],[46.81315,7.578277],[46.810676,7.579997],[[46.810676,7.579997],[46.810864,7.579728],[46.811044,7.579567],[46.811183,7.579489]]],[[46.813734,7.578355],[46.813822,7.578405],[46.813908,7.578453],[46.812719,7.577789],[[46.812719,7.577789],[46.813033,7.577726],[46.813191,7.577774],[46.813312,7.577861]]],[[46.814541,7.582422],[46.814576,7.582605],[46.814601,7.582733],[46.814074,7.578389],[[46.814074,7.578389],[46.81406,7.57853],[46.814117,7.578779],[46.814213,7.579229]]],[[46.812918,7.582203],[46.812821,7.582238],[46.812719,7.582275],[46.814132,7.581767],[[46.814132,7.581767],[46.81407,7.581786],[46.813956,7.581823],[46.813956,7.581823]]]]};
 const GREEN_LOOPS={moossee18:['m18'], moossee9:['m9'], moossee6:['m6'], wylihofgb:['wyG','wyB'], wylihofrg:['wyR','wyG'], wylihofbr:['wyB','wyR'], aaretal9:['aa'], aaretal18:['aa','aa']};
 function greenAuto(cid, n){
   const L=GREEN_LOOPS[cid], p=L && [].concat(...L.map(k=>GREENS0[k]))[n-1]; if(!p) return null;
@@ -3102,7 +3144,7 @@ function viewGreenMap(v){
   const c=courseById(v.course), n=c?c.holes.length:18, hole=Math.min(n, Math.max(1, v.n||1)), k=v.k||'m';
   const g=greenOf(v.course, hole), hz=v.mode==='hz', set=greenSet(v.course, hole), par=c&&c.holes[hole-1]?c.holes[hole-1].par:null;
   const cnt=Array.from({length:n},(_,i)=>greenSet(v.course,i+1)).filter(Boolean).length;
-  const info=holeInfo(v.course, hole), pic=info.own||info.pic, tees=MAP_COURSES.includes(v.course);
+  const info=holeInfo(v.course, hole), pic=info.own||info.pic, tees=hasAir(v.course);
   return `<div class="stack" style="gap:10px">
     <p class="small muted" style="margin:0">Damit zeigt dir die App auf der Runde, wie weit es noch bis zum Green ist. ${greenAuto(v.course,1)?'Die Greens dieses Platzes sind schon eingetragen. Liegt eines daneben, wähle das Loch und tippe auf die richtige Stelle.':`Pro Loch einmal auf die Mitte des Greens tippen genügt. ${cnt} von ${n} gesetzt.`}</p>
     <div class="strip gm-strip" role="tablist" aria-label="Löcher">${Array.from({length:n},(_,i)=>{ const ok=greenSet(v.course,i+1); return `<button data-a="gmHole" data-v="${i+1}" aria-current="${i+1===hole}"><span class="n">${i+1}</span><span class="v">${ok?'✓':'·'}</span></button>`; }).join('')}</div>
@@ -3135,7 +3177,7 @@ function stageInfo(){
 }
 function stageFit(){
   const i=stageInfo(); if(!i) return;
-  const key=[i.key, i.tee, !!i.green, !!i.from, i.near].join('|'); if(GM.fitFor===key && GM.course===i.cid) return;
+  const key=[i.key, i.tee, !!S.air, !!i.green, !!i.from, i.near].join('|'); if(GM.fitFor===key && GM.course===i.cid) return;
   GM.fitFor=key; GM.course=i.cid;
   const pts=[i.green, i.from].filter(Boolean);
   if(pts.length===2) gmFit(pts, 190); else { const [la,lo]=pts[0]||gmCenterFor(i.cid); GM.z=i.near&&!i.green?18:17; [GM.cx,GM.cy]=ll2px(la,lo,GM.z); }
@@ -3266,7 +3308,7 @@ function gmSetPoint(lat, lon){
   S.greens ||= {}; S.greens[id]={...doc, id}; store.save('courses/'+id, doc, 0);
   toast(`Loch ${n}: ${{f:'Anfang',m:'Mitte',b:'Ende',tee:'Abschlag'}[k]} ${had?'geändert':'gesetzt'}`);
   if(!had){   // neu gesetzt: zum nächsten Punkt oder Loch, beim Ändern stehen bleiben
-    const c=courseById(v.course), N=c?c.holes.length:18, last=MAP_COURSES.includes(v.course) && !cur.tee && k!=='tee' ? 'tee' : null, nextK = v.fb ? {f:'m',m:'b'}[k]||last : last;
+    const c=courseById(v.course), N=c?c.holes.length:18, last=hasAir(v.course) && !cur.tee && k!=='tee' ? 'tee' : null, nextK = v.fb ? {f:'m',m:'b'}[k]||last : last;
     if(nextK) S.view={...v, k:nextK};
     else if(n<N){ S.view={...v, n:n+1, k:v.fb?'f':'m'}; gmCenterOnHole(v.course, n+1); } }
   softGm();
@@ -4442,9 +4484,10 @@ function courseHoles(c){
           <div class="t">Loch ${n} <span class="muted small">Par ${h.par} · Hcp ${h.hcp}</span></div>
           ${x.tip?`<div class="s">${esc(x.tip)}</div>`:''}
         </div>
-        ${x.pic?`<button class="thumb-btn" data-a="zoomPic" data-c="${esc(c.id)}" data-n="${n}" aria-label="Lochbild Loch ${n} vergrössern"><img class="thumb" src="${x.pic}" alt="Lochbild Loch ${n}" loading="lazy"><span>${holeGeo(c.id,n)?'Messen':'Vergrössern'}</span></button>`:''}
+        <div class="hole-pics"><div>${x.pic?`<button class="thumb-btn" data-a="zoomPic" data-c="${esc(c.id)}" data-n="${n}" aria-label="Lochbild Loch ${n} vergrössern"><img class="thumb" src="${x.pic}" alt="Lochbild Loch ${n}" loading="lazy"><span>${holeGeo(c.id,n)?'Messen':'Vergrössern'}</span></button>`:''}</div>
+        ${hasAir(c.id)?`<button class="btn small" data-a="airOpen" data-c="${esc(c.id)}" data-n="${n}" aria-label="Luftbild von Loch ${n} anzeigen">Luftbild</button>`:''}</div>
       </div>`;}).join('')}</div>
-    <p class="small muted" style="margin:0">Tippe auf ein Lochbild, um es gross anzuzeigen und Distanzen darauf zu messen. Die Bilder sind in der Datei eingebaut und brauchen kein Internet.</p></div>`;
+    <p class="small muted" style="margin:0">Tippe auf ein Lochbild, um es gross anzuzeigen und Distanzen darauf zu messen. Die Bilder sind in der Datei eingebaut und brauchen kein Internet. «Luftbild» zeigt das Loch von oben, auch dort kannst du messen. Dafür braucht es Empfang.</p></div>`;
 }
 async function shrink(file){
   try{
@@ -4750,9 +4793,10 @@ function openZoom(img, courseId, n, teeName){
   if(!img) return;
   const z=document.createElement('div'); z.className='zoom';
   const geo = courseId && n ? holeGeo(courseId, n) : null;
+  const air=courseId && n && hasAir(courseId), goAir=()=>openAir(courseId, n, teeName);
   if(!geo){
-    z.innerHTML=`<button class="btn" aria-label="Schliessen">✕ Schliessen</button><img src="${img.src}" alt="${esc(img.alt)}">`;
-    z.addEventListener('click', ()=>z.remove()); document.body.appendChild(z); return;
+    z.innerHTML=`<button class="btn" aria-label="Schliessen">✕ Schliessen</button>${air?'<button class="btn air-b" data-x="air">Luftbild</button>':''}<img src="${img.src}" alt="${esc(img.alt)}">`;
+    z.addEventListener('click', e=>{ z.remove(); if(e.target.closest('[data-x="air"]')) goAir(); }); document.body.appendChild(z); return;
   }
   const co=courseById(courseId), par=co&&co.holes[n-1]?co.holes[n-1].par:4;
   const names=co ? co.tees.map(t=>t.name).filter(t=>geo.tees[t]) : geo.order;
@@ -4764,7 +4808,7 @@ function openZoom(img, courseId, n, teeName){
     else { const k=Math.min(0.85, 220/d); M.b=[T[0]+(geo.F[0]-T[0])*k, T[1]+(geo.F[1]-T[1])*k]; } };
   setDefault();
   z.classList.add('meas');
-  z.innerHTML=`<div class="meas-top"><b>Loch ${n} · Distanzen messen</b><button class="btn small" data-x="close">✕ Schliessen</button></div>
+  z.innerHTML=`<div class="meas-top"><b>Loch ${n} · Distanzen messen</b>${air?'<button class="btn small" data-x="air">Luftbild</button>':''}<button class="btn small" data-x="close">✕ Schliessen</button></div>
     <div class="meas-wrap"><img src="${img.src}" alt="${esc(img.alt)}"><svg aria-hidden="true"></svg></div>
     <div class="meas-bar">
       <div class="meas-read" aria-live="polite"></div>
@@ -4808,6 +4852,7 @@ function openZoom(img, courseId, n, teeName){
   z.addEventListener('click', e=>{
     const t=e.target.closest('[data-tee],[data-x]'); if(!t) return;
     if(t.dataset.x==='close'){ close(); return; }
+    if(t.dataset.x==='air'){ close(); openAir(courseId, n, tee); return; }
     tee=t.dataset.tee; M.a=geo.tees[tee].slice(); setDefault();
     try{ localStorage.setItem('golfsc-meas-tee-'+courseId, tee); }catch(_){} draw();
   });
@@ -4839,8 +4884,8 @@ document.addEventListener('click', e=>{
   const p = b.dataset.p!=null ? +b.dataset.p : 0;
   const g=S.group, r = g ? g[Math.min(p, g.length-1)] : null, h = r ? r.holes[S.hole] : null;
   switch(a){
-    case 'tab': S.bagSetup=false; S.tab=v; try{ sessionStorage.setItem('golfsc-tab',v); }catch(e){} S.view=null; S.confirm=null; S.pform=null; render(); window.scrollTo(0,0); break;
-    case 'back': S.view=(S.view&&S.view.from)||null; S.confirm=null; S.form=null; S.pform=null; render(); window.scrollTo(0,0); break;
+    case 'tab': S.air=null; S.bagSetup=false; S.tab=v; try{ sessionStorage.setItem('golfsc-tab',v); }catch(e){} S.view=null; S.confirm=null; S.pform=null; render(); window.scrollTo(0,0); break;
+    case 'back': S.air=null; S.view=(S.view&&S.view.from)||null; S.confirm=null; S.form=null; S.pform=null; render(); window.scrollTo(0,0); break;
     case 'newRound': S.tab='play'; try{ sessionStorage.setItem('golfsc-tab','play'); }catch(e){} if(activeGroupRounds().length){ S.view=null; } else { S.start=null; S.view={name:'start'}; } render(); window.scrollTo(0,0); break;
     case 'quickCourse': S.quick={course:v, tee:null}; render(); break;
     case 'quickTee': S.quick={...S.quick, tee:+v}; render(); break;
@@ -5031,6 +5076,11 @@ document.addEventListener('click', e=>{
     case 'gmClear': { const vv=S.view; gpsClear(vv.course, vv.n||1); softGm(); break; }
     case 'gpsHide': ls('golfsc-gpshide', gpsHidden()?null:1); gpsCard.tried=false; render(); toast(gpsHidden()?'GPS-Anzeigen ausgeblendet':'GPS-Anzeigen eingeblendet'); break;
     case 'stageClear': GM.tg=null; gmDraw(); break;
+    case 'stageMode': { const o=ls('golfsc-stage')||{}; o[b.dataset.c]=v; ls('golfsc-stage', o); render(); break; }
+    case 'airOpen': openAir(b.dataset.c, +b.dataset.n, b.dataset.t); break;
+    case 'airClose': S.air=null; render(); break;
+    case 'airHole': if(S.air){ S.air={...S.air, n:+v}; render(); } break;
+    case 'airTee': if(S.air){ try{ localStorage.setItem('golfsc-meas-tee-'+S.air.cid, v); }catch(e){} S.air={...S.air, tee:v}; render(); } break;
     case 'gpsOff': gpsStop(false); GPS.edit=false; gpsPaint(); break;
     case 'gpsEdit': { const el=document.getElementById('gps-box'); const key=el?el.dataset.c+'#'+el.dataset.n:''; GPS.edit = GPS.edit===key ? false : key; gpsPaint(); break; }
     case 'gpsSet': gpsSet(b.dataset.c, +b.dataset.n, v); break;
@@ -5126,7 +5176,7 @@ function onField(e){
 document.addEventListener('input', onField);
 document.addEventListener('input', e=>{ if(e.target.id==='sw-range' && SW.video && SW.video.duration){ SW.video.pause(); SW.video.currentTime=e.target.value/1000*SW.video.duration; } });
 document.addEventListener('change', e=>{ const swf=e.target.closest('[data-sw-file]'); if(swf){ swLoad(swf.files&&swf.files[0]); swf.value=''; return; } const tmf=e.target.closest('[data-tmf]'); if(tmf){ tmFile(tmf.files&&tmf.files[0]); tmf.value=''; return; } const imp=e.target.closest('[data-imp]'); if(imp){ importFile(imp.files&&imp.files[0]); imp.value=''; return; } const el=e.target.closest('[data-f]'); if(el && el.tagName==='SELECT') onField(e); });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeHelp(); if(e.key==='Enter' && e.target && /^lg-(pw|new2|name)$/.test(e.target.id)){ e.preventDefault(); doLogin(); return; } if(e.key==='Enter' && e.target && e.target.id==='sync-pw'){ e.preventDefault(); document.querySelector('[data-a="syncConnect"]')?.click(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(S.air && !document.querySelector('.zoom')){ S.air=null; render(); return; } closeHelp(); } if(e.key==='Enter' && e.target && /^lg-(pw|new2|name)$/.test(e.target.id)){ e.preventDefault(); doLogin(); return; } if(e.key==='Enter' && e.target && e.target.id==='sync-pw'){ e.preventDefault(); document.querySelector('[data-a="syncConnect"]')?.click(); } });
 document.addEventListener('focusout', ()=>{ setTimeout(()=>{ if(S.dirty){ const a=document.activeElement; if(!(a && a.closest && a.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) render(); } }, 50); });
 
 function saveCourse(){
