@@ -618,10 +618,6 @@ header.top h1.sub{font-size:20px;line-height:1.15;white-space:normal;display:-we
 .back{min-width:44px;min-height:44px;margin-left:-10px;justify-content:center} .back svg{width:25px;height:25px}
 body.on-map header.top{display:none}
 body.on-hole nav.tabs{display:none}
-.crs{display:flex;flex-direction:column;gap:8px}
-.crs button{border:1px solid var(--edge);border-radius:16px;min-height:58px;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:var(--ctl)}
-.crs button b{font-weight:600;font-size:17px;line-height:1.2} .crs button span{font-size:14px;color:var(--muted);white-space:nowrap}
-.crs button[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)} .crs button[aria-pressed="true"] span{color:inherit}
 .tees{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .tees>span{flex:1;font-weight:600}
 .tees .chip{min-width:56px;min-height:46px;font-weight:700;font-size:16px;padding:6px 12px}
 .facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px;padding:4px 0}
@@ -769,7 +765,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.52', APP_DATE = '30.12.2026';
+const APP_VERSION = '3.53', APP_DATE = '30.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -1149,7 +1145,7 @@ function openAs(id){
   if(!sync.admin || !S.profiles[id]) return;
   const own=ownPid();
   try{ if(id===own) sessionStorage.removeItem('golfsc-as'); else sessionStorage.setItem('golfsc-as', id); }catch(e){}
-  S.me=id; S.pform=null; S.start=null; S.quick=S.quickList=null; S.view=null; S.confirm=null; S.tab='home'; try{ sessionStorage.setItem('golfsc-tab','home'); }catch(e){}
+  S.me=id; S.pform=null; S.start=null; S.quick=null; S.view=null; S.confirm=null; S.tab='home'; try{ sessionStorage.setItem('golfsc-tab','home'); }catch(e){}
   toast(id===own ? 'Zurück in deinem Profil' : 'Profil von '+S.profiles[id].name+' geöffnet');
   render(); window.scrollTo(0,0);
 }
@@ -1160,7 +1156,7 @@ function avatar(p, cls=''){ const n=String((p&&p.name)||'?').trim(); return `<sp
 function avatarFor(r, cls=''){ return avatar(r.profileId && S.profiles[r.profileId] ? S.profiles[r.profileId] : {name:r.playerName||'Gast', color:'#7A867E'}, cls); }
 function pickProfile(id){
   S.me=id; ls('golfsc-me', id); S.picked=true; try{ sessionStorage.setItem('golfsc-who','1'); }catch(e){}
-  S.pform=null; S.start=null; S.quick=S.quickList=null; S.tab='home'; try{ sessionStorage.setItem('golfsc-tab','home'); }catch(e){}
+  S.pform=null; S.start=null; S.quick=null; S.tab='home'; try{ sessionStorage.setItem('golfsc-tab','home'); }catch(e){}
   render(); window.scrollTo(0,0);
 }
 function profForm(){
@@ -2039,7 +2035,7 @@ const HELP_FUNCS=[
   ['Abschlag lernen', 'Im Training unter «Abschlag» lernst du den Abschlag in fünf Schritten mit Bildern und Zeitlupe. Nach jedem Ball tippst du an, ob er getroffen war. Bei «Dein Tempo» zeigt dir die App, mit wie viel Kraft du am besten triffst. Die Videos laufen auch ohne Empfang.'],
   ['Konten und Freigaben', 'Auf der Website meldest du dich mit deinem Namen und deinem eigenen Passwort an. Unter dem Profil-Kreis oben rechts findest du «Mein Konto»: Passwort ändern, Name und Handicap, Abmelden. Bei «Freigaben» wählst du, wer deine Runden, Statistik und dein Training sehen darf. Was andere für dich freigeben, findest du in der Statistik und in der Bestenliste. Jeder kann ein neues Konto mit einem Startpasswort anlegen. Der Admin kann Passwörter zurücksetzen, Admin-Rechte vergeben und Konten löschen.'],
   ['Bestenliste', 'Der Pokal oben im Kopf öffnet die Bestenliste. Dort werden in verschiedenen Kategorien die Besten aller Profile gekürt: tiefste Runde, meiste Stableford-Punkte, wenigste Putts, beste Fairway-Quote, meiste Siege im Flight und mehr. Mit dem Platz-Filter siehst du die Rekorde pro Platz.'],
-  ['Runde starten', 'Unter «Spielen» Platz und Abschlag antippen, dann «Runde starten». Für Mitspieler, nur Front 9 oder Back 9 oder ein anderes Datum tippst du auf «Mitspieler, Optionen». Bei den Spielern gilt: du bist schon dabei, weitere Profile oder Gäste kannst du antippen (bis 4). Für jeden HCP-Index und Abschlag wählen, die Spielvorgabe rechnet die App selbst.'],
+  ['Runde starten', 'Unter «Spielen» wählst du im ersten Menü den Golfplatz und im zweiten die Löcher, zum Beispiel 18 Loch, 9 Loch oder nur Front 9. Schneller geht es mit einem Tipp auf einen Favoriten darunter. Dann den Abschlag antippen und «Runde starten». Für Mitspieler oder ein anderes Datum tippst du auf «Mitspieler, Optionen». Bei den Spielern gilt: du bist schon dabei, weitere Profile oder Gäste kannst du antippen (bis 4). Für jeden HCP-Index und Abschlag wählen, die Spielvorgabe rechnet die App selbst.'],
   ['Während der Runde', 'Das Par ist schon eingetragen, du tippst nur noch + oder −. Dann die Putts antippen. Fairway, Strafschläge und Bunker sind freiwillig, machen die Statistik aber viel genauer. Green in Regulation rechnet die App selbst aus. Lochbild antippen zum Vergrössern. Löcher ohne Lochbild zeigen nur die Eingabe. Jede Eingabe ist sofort gespeichert, auch wenn du die App schliesst.'],
   ['Schwung-Vergleich', 'Unter Spielen findest du die acht Phasen des Eisenschwungs als Zeichnung, von vorne und von hinten, mit Merkpunkten und typischen Fehlern. Für Linkshänder lassen sich die Bilder spiegeln. Du kannst ein eigenes Video wählen, zu jeder Phase die passende Stelle merken und beides nebeneinander ansehen. Das Video bleibt auf dem Handy und wird nicht hochgeladen.'],
   ['Mehrere Spieler (Flight)', 'Spielen mehrere Spieler auf einem Handy, hat jeder pro Loch einen eigenen Block mit + und − und den Putts. Darunter stehen für jeden Spieler Fairway, Green, Bunker, Strafen und Ballverlust. Jeder Spieler hat eine eigene Farbe am Rand, so siehst du, was zu wem gehört.'],
@@ -2065,7 +2061,7 @@ const HELP_FUNCS=[
 ];
 const HELP_STEPS=[
   'Profil anlegen: Name, Handicap-Index (Anfänger: 54) und Herren- oder Damenabschläge.',
-  'Unter «Spielen» Platz und Abschlag wählen und «Runde starten» antippen.',
+  'Unter «Spielen» Golfplatz, Löcher und Abschlag wählen und «Runde starten» antippen.',
   'Auf jedem Loch mit + und − die Schläge anpassen und die Putts antippen.',
   'Nach dem letzten Loch «Runde abschliessen». Fertig, die Statistik füllt sich von selbst.'
 ];
@@ -2734,6 +2730,50 @@ function render(){
   if(v && v.name==='swing') swAfterRender();
 }
 
+/* --- Platzwahl für eine Runde: ein Menü für den Golfplatz, eines für die Löcher, darunter die Favoriten.
+   Plätze derselben Anlage («Moossee 18 Loch», «Moossee 9 Loch», «Wylihof Gelb/Blau») stehen im ersten Menü nur einmal. --- */
+const COL='(?:Gelb|Blau|Rot|Weiss|Grün|Schwarz|Orange)', VAR_RE=new RegExp('^(.*\\S)[\\s,]+(\\d+[\\s-]*(?:Loch|Löcher)|'+COL+'\\/'+COL+')$','i');
+function courseSplit(c){ const m=String(c.name||'').trim().match(VAR_RE); return m ? {base:m[1].replace(/[\s,]+$/,''), v:/\//.test(m[2])?m[2]:''} : {base:String(c.name||'').trim(), v:''}; }
+function courseGroups(){
+  const m=new Map();
+  courses().filter(c=>c.tees && c.tees.length).forEach(c=>{ const b=courseSplit(c).base, k=normName(b)||c.id; if(!m.has(k)) m.set(k,{key:k, name:b, list:[]}); m.get(k).list.push(c); });
+  return [...m.values()];
+}
+const courseGroupOf = id => courseGroups().find(g=>g.list.some(c=>c.id===id));
+/* Einträge im Menü «Löcher»: [Platz-ID|Teil, Text]. 18-Loch-Plätze lassen sich auch halb spielen. */
+function holeOptions(g){
+  const lab=c=>{ const v=courseSplit(c).v; return (v?v+', ':'')+c.holes.length+' Loch'; }, n={}; g.list.forEach(c=>{ n[lab(c)]=(n[lab(c)]||0)+1; });
+  return [...g.list].sort((a,b)=>b.holes.length-a.holes.length || a.name.localeCompare(b.name,'de')).flatMap(c=>{
+    const l=n[lab(c)]>1 ? `${c.name}, ${c.holes.length} Loch` : lab(c), o=[[c.id+'|all', l]];
+    if(c.holes.length===18) o.push([c.id+'|front', (courseSplit(c).v||l)+', nur Front 9'], [c.id+'|back', (courseSplit(c).v||l)+', nur Back 9']);
+    return o; });
+}
+/* ctx: 'quick' (Reiter Spielen) oder 'start' (Seite Neue Runde) */
+function coursePicker(ctx, id, mode){
+  const gs=courseGroups(), g=gs.find(x=>x.list.some(c=>c.id===id)), cur=id+'|'+(mode||'all');
+  const favs=favIds().map(courseById).filter(c=>c && c.tees && c.tees.length);
+  return `<label class="f">Golfplatz<select class="in" id="${ctx}-group" data-f="${ctx}.group">
+      ${gs.map(x=>`<option value="${esc(x.key)}" ${x===g?'selected':''}>${esc(x.name)}</option>`).join('')}
+      <option value="${ADHOC}" ${id===ADHOC?'selected':''}>Anderer Platz (nicht gespeichert)</option></select></label>
+    ${g?`<label class="f">Löcher<select class="in" id="${ctx}-holes" data-f="${ctx}.holes">${holeOptions(g).map(([v,l])=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`:''}
+    <div class="stack" style="gap:8px"><b class="small">Favoriten</b>${favs.length?`<div class="chips">${favs.map(c=>`<button class="chip" data-a="favPick" data-c="${ctx}" data-v="${esc(c.id)}" aria-pressed="${c.id===id}">${esc(shortCourse(c))}</button>`).join('')}</div>`:'<p class="small muted" style="margin:0">Noch keine. Unter «Plätze» merkst du dir einen Platz mit dem Stern.</p>'}</div>`;
+}
+/* zuletzt gespielte Variante der Anlage, sonst die erste */
+function groupDefault(g){ const r=myRounds().find(r=>g.list.some(c=>c.id===r.courseId)); return r ? r.courseId : g.list[0].id; }
+function pickCourse(ctx, id, mode){
+  if(ctx==='quick'){
+    if(id===ADHOC){ const me=meProf(), c=adhocCourse(adhocForm(18)); S.start={courseId:ADHOC, ad:adhocForm(18), mode:'all', date:today(), mem:false, players:me?[newPlayer(me, c, 0)]:[]}; S.view={name:'start'}; render(); window.scrollTo(0,0); return; }
+    S.quick={course:id, mode, tee:S.quick && S.quick.course===id ? S.quick.tee : null}; render(); return;
+  }
+  S.start.mode=mode; if(S.start.courseId!==id) startCourseSet(id); else render();
+}
+function pickField(f, val){
+  const [ctx, k]=f.split('.'), q=ctx==='quick', id=q?(S.quick||{}).course:(S.start||{}).courseId, mode=(q?(S.quick||{}).mode:(S.start||{}).mode)||'all';
+  if(k==='holes'){ const i=val.lastIndexOf('|'), nid=val.slice(0,i), m=val.slice(i+1); if(nid!==id || m!==mode) pickCourse(ctx, nid, m); return; }
+  if(val===ADHOC){ if(id!==ADHOC) pickCourse(ctx, ADHOC, 'all'); return; }
+  const g=courseGroups().find(x=>x.key===val); if(g && !g.list.some(c=>c.id===id)) pickCourse(ctx, groupDefault(g), 'all');
+}
+
 /* --- Start einer Runde: Platz, Löcher, Spieler (eigenes Profil, weitere Profile, Gäste) --- */
 /* Vorgabe beim Start: der längste Abschlag des Platzes */
 function longestTee(c){ let k=0; (c&&c.tees||[]).forEach((t,i)=>{ if(teeLen(t)>teeLen(c.tees[k])) k=i; }); return k; }
@@ -2749,11 +2789,9 @@ function viewStart(){
   const chosen=new Set(st.players.map(p=>p.pid).filter(Boolean));
   return `<div class="stack">
     <div class="section" style="margin-top:4px">
-      <label class="f">Platz<select class="in" id="st-course" data-f="start.course">
-        ${cs.map(x=>`<option value="${esc(x.id)}" ${x.id===st.courseId?'selected':''}>${esc(x.name)}</option>`).join('')}
-        <option value="${ADHOC}" ${ad?'selected':''}>Anderer Platz (nicht gespeichert)</option></select></label>
+      ${coursePicker('start', st.courseId, st.mode)}
       ${ad?adhocCard(ad):`<p class="small muted" style="margin:0">${esc(c.place||'')}${c.place?' · ':''}${c.holes.length} Loch · Par ${coursePar(c)} · ${c.tees.length} ${c.tees.length===1?'Abschlag':'Abschläge'}</p>`}</div>
-    ${c.holes.length===18?`<div class="section"><span class="eyebrow">Löcher</span>
+    ${ad && c.holes.length===18?`<div class="section"><span class="eyebrow">Löcher</span>
       <div class="seg">${[['all','Alle 18'],['front','Front 9'],['back','Back 9']].map(([k,l])=>`<button data-a="startMode" data-v="${k}" aria-pressed="${st.mode===k}">${l}</button>`).join('')}</div></div>`:''}
     <div class="section"><span class="eyebrow">Spieler im Flight (${st.players.length} von 4)</span>
       <div class="chips">${profList().map(p=>`<button class="chip" data-a="togglePlayer" data-v="${p.id}" aria-pressed="${chosen.has(p.id)}">${avatar(p,'sm')} ${esc(p.name)}</button>`).join('')}
@@ -4176,13 +4214,13 @@ function swAfterRender(){
 
 /* --- Spielen: neue Runde starten und alle bisherigen Runden --- */
 function quickCard(){
-  const q=meProf() && homePick(), short=c=>c.name.replace(/\s+\d+\s*Loch$/,'');
+  const q=meProf() && homePick();
   if(!q) return '<button class="btn primary block big" data-a="newRound">Neue Runde</button>';
   return `<h3 style="margin:0">Neue Runde</h3>
-    <div class="crs">${q.list.map(c=>`<button data-a="quickCourse" data-v="${esc(c.id)}" aria-pressed="${c.id===q.c.id}"><b>${esc(short(c))}</b><span>${c.holes.length} Loch, Par ${coursePar(c)}</span></button>`).join('')}</div>
+    ${coursePicker('quick', q.c.id, q.mode)}
     <div class="tees"><span>Abschlag</span>${q.c.tees.map((t,k)=>`<button class="chip" data-a="quickTee" data-v="${k}" aria-pressed="${k===q.tee}">${esc(t.name)}</button>`).join('')}</div>
     <button class="btn primary block big" data-a="quickStart">Runde starten</button>
-    <div class="grid2"><button class="btn small" data-a="newRound">Anderer Platz</button><button class="btn small" data-a="quickOpts">Mitspieler, Optionen</button></div>`;
+    <button class="btn block" data-a="quickOpts">Mitspieler, Optionen</button>`;
 }
 function viewPlayHub(){
   return `<div class="stack">
@@ -4622,21 +4660,17 @@ function copyAsk(){
 }
 /* --- Neue Runde unter «Spielen»: Platz und Abschlag wählen und direkt starten --- */
 function homePick(){
-  const list=[]; const add=c=>{ if(c && !c.adhoc && c.tees && c.tees.length && !list.some(x=>x.id===c.id)) list.push(c); };
-  if(S.quick) add(courseById(S.quick.course));
-  myRounds().forEach(r=>{ if(list.length<3) add(courseById(r.courseId)); });
-  courses().forEach(c=>{ if(list.length<3) add(c); });
-  const shown=S.quickList && S.quickList.every(id=>courseById(id)) ? S.quickList.map(courseById) : list;
-  S.quickList=shown.map(c=>c.id);
-  const c=shown.find(x=>S.quick && x.id===S.quick.course) || shown[0]; if(!c) return null;
+  const ok=c=>!!(c && !c.adhoc && c.tees && c.tees.length);
+  const c=[S.quick && courseById(S.quick.course), ...myRounds().map(r=>courseById(r.courseId)), ...courses()].find(ok); if(!c) return null;
+  const mode=c.holes.length===18 && S.quick && S.quick.course===c.id && S.quick.mode || 'all';
   let tee=S.quick && S.quick.course===c.id ? S.quick.tee : null;
   if(tee==null){ const l=myRounds().find(r=>r.courseId===c.id), k=l?c.tees.findIndex(t=>t.name===l.teeName):-1; tee=k>=0?k:longestTee(c); }
-  S.quick={course:c.id, tee:Math.min(tee, c.tees.length-1)};
-  return {list:shown, c, tee:S.quick.tee};
+  S.quick={course:c.id, mode, tee:Math.min(tee, c.tees.length-1)};
+  return {c, mode, tee:S.quick.tee};
 }
 function quickStart(open){
   const q=homePick(), me=meProf(); if(!q || !me) return false;
-  S.start={courseId:q.c.id, mode:'all', date:today(), mem:false, players:[newPlayer(me, q.c, q.tee)]};
+  S.start={courseId:q.c.id, mode:q.mode, date:today(), mem:false, players:[newPlayer(me, q.c, q.tee)]};
   if(open){ S.tab='play'; try{ sessionStorage.setItem('golfsc-tab','play'); }catch(e){} S.view={name:'start'}; render(); window.scrollTo(0,0); } else startRound();
   return true;
 }
@@ -4887,7 +4921,7 @@ document.addEventListener('click', e=>{
     case 'tab': S.air=null; S.bagSetup=false; S.tab=v; try{ sessionStorage.setItem('golfsc-tab',v); }catch(e){} S.view=null; S.confirm=null; S.pform=null; render(); window.scrollTo(0,0); break;
     case 'back': S.air=null; S.view=(S.view&&S.view.from)||null; S.confirm=null; S.form=null; S.pform=null; render(); window.scrollTo(0,0); break;
     case 'newRound': S.tab='play'; try{ sessionStorage.setItem('golfsc-tab','play'); }catch(e){} if(activeGroupRounds().length){ S.view=null; } else { S.start=null; S.view={name:'start'}; } render(); window.scrollTo(0,0); break;
-    case 'quickCourse': S.quick={course:v, tee:null}; render(); break;
+    case 'favPick': pickCourse(b.dataset.c, v, 'all'); break;
     case 'quickTee': S.quick={...S.quick, tee:+v}; render(); break;
     case 'quickStart': quickStart(false); break;
     case 'quickOpts': quickStart(true); break;
@@ -5147,7 +5181,7 @@ function onField(e){
   if(f.startsWith('start.players.')){ setPath(S, f, val); const i=+f.split('.')[2]; const c=startCourseObj(S.start); const box=document.getElementById('ph-'+i); if(box && c) box.innerHTML=phText(S.start.players[i], c); return; }
   if(f==='start.date'){ S.start.date=val; return; }
   if(f==='coursePick'){ if(S.coursePick!==val){ S.coursePick=val; ls('golfsc-course', val); render(); } return; }
-  if(f==='start.course'){ if(S.start.courseId!==val) startCourseSet(val); return; }
+  if(/^(quick|start)\.(group|holes)$/.test(f)){ pickField(f, val); return; }
   if(f.startsWith('start.ad.')){ setPath(S, f, val); const ad=S.start.ad, c=adhocCourse(ad);
     S.start.players.forEach((pl,i)=>{ const box=document.getElementById('ph-'+i); if(box) box.innerHTML=phText(pl,c); });
     const ps=document.getElementById('ad-par-sum'); if(ps) ps.textContent='Total Par '+coursePar(c);
