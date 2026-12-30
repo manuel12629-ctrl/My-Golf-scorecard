@@ -414,6 +414,10 @@ details summary{cursor:pointer}
 .tr-dots i.side{background:color-mix(in srgb,var(--warn) 40%,var(--surface))}
 .tr-done{text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tr-done .crown{width:56px;height:42px}
+.tee-figs{display:grid;gap:8px}.tee-figs.n2{grid-template-columns:1fr 1fr}.tee-figs.n1 .sw-fig{max-width:220px;margin:0 auto}
+.tee-no{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--surface2);color:var(--ink)}
+.tee-no.ok{background:var(--accent);color:var(--accent-ink)}.tee-no.cur{outline:2px solid var(--accent);outline-offset:1px}
+.tee-dr{padding-left:58px;background:color-mix(in srgb,var(--surface2) 45%,transparent)}.tee-gn{min-width:52px}
 .tr-big{font-family:var(--display);font-size:40px;font-weight:700}
 .editbar{display:flex;flex-direction:column;gap:10px;padding:12px;margin-bottom:12px;border-radius:14px;border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--surface));font-size:14px}
 .rank{border:1px solid var(--edge);background:var(--surface);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -730,7 +734,7 @@ const BUILTIN = [
 ];
 
 /* ---------- Version ---------- */
-const APP_VERSION = '3.47', APP_DATE = '28.12.2026';
+const APP_VERSION = '3.48', APP_DATE = '30.12.2026';
 
 /* ---------- Zustand ---------- */
 function ls(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
@@ -1997,6 +2001,7 @@ const GLOSSARY=[
 const HELP_FUNCS=[
   ['Profil wählen', 'Beim Öffnen fragt die App «Wer spielt?». Jeder Spieler hat sein eigenes Profil mit eigenen Runden, eigener Statistik und eigenem Bag. Der farbige Kreis oben rechts zeigt, wer gerade gewählt ist. Antippen wechselt das Profil.'],
   ['Training', 'Unter «Spielen» findest du die Kachel «Training». Im Reiter «Ballposition» siehst du für jeden Schlag, vom Driver bis zum Putt, wo der Ball liegt und wie die Füsse stehen. Im Reiter «Übungsspiele» gibt es Übungsspiele: Clock und Speed Control fürs Putten, Par 18 und 15 Chips fürs kurze Spiel, Fairways in Regulation und Kurz, mittel, lang für die Range. Jedes Spiel erklärt Aufbau und Wertung. Du tippst nach jedem Ball an, was passiert ist, das Ergebnis wird gespeichert. Oben stehen Vorschläge, welche Übung zu deinen Schwächen aus den letzten Runden passt. Die Bestwerte erscheinen auch in der Bestenliste.'],
+  ['Abschlag lernen', 'Im Training unter «Abschlag» findest du ein Programm für Anfänger mit sechs Stufen: hinstehen, drehen, kleiner Schwung, Driver treffen, deinen Schwung finden, bereit für den Platz. Jede Übung hat ein Ziel, zum Beispiel 6 von 10. Du tippst nach jedem Ball an, wie es war, und die App zeigt dir die nächste Übung. In Stufe 5 vergleicht sie, mit welcher Teehöhe und welchem Tempo du am besten triffst. Unter «Was macht dein Ball?» findest du zu typischen Fehlern die passende Übung.'],
   ['Konten und Freigaben', 'Auf der Website meldest du dich mit deinem Namen und deinem eigenen Passwort an. Unter dem Profil-Kreis oben rechts findest du «Mein Konto»: Passwort ändern, Name und Handicap, Abmelden. Bei «Freigaben» wählst du, wer deine Runden, Statistik und dein Training sehen darf. Was andere für dich freigeben, findest du in der Statistik und in der Bestenliste. Jeder kann ein neues Konto mit einem Startpasswort anlegen. Der Admin kann Passwörter zurücksetzen, Admin-Rechte vergeben und Konten löschen.'],
   ['Bestenliste', 'Der Pokal oben im Kopf öffnet die Bestenliste. Dort werden in verschiedenen Kategorien die Besten aller Profile gekürt: tiefste Runde, meiste Stableford-Punkte, wenigste Putts, beste Fairway-Quote, meiste Siege im Flight und mehr. Mit dem Platz-Filter siehst du die Rekorde pro Platz.'],
   ['Runde starten', 'Unter «Spielen» Platz und Abschlag antippen, dann «Runde starten». Für Mitspieler, nur Front 9 oder Back 9 oder ein anderes Datum tippst du auf «Mitspieler, Optionen». Bei den Spielern gilt: du bist schon dabei, weitere Profile oder Gäste kannst du antippen (bis 4). Für jeden HCP-Index und Abschlag wählen, die Spielvorgabe rechnet die App selbst.'],
@@ -2169,7 +2174,7 @@ const TRAIN_GAMES=[
     rules:'Abwechselnd kurz, mittel und lang, je dreimal. Ein Ball zählt, wenn er auf etwa 5 m beim Ziel landet. Nicht zweimal hintereinander auf dasselbe Ziel.',
     label:(i,set)=>`${['Kurz','Mittel','Lang'][i%3]}${set&&set.d&&set.d[i%3]?' · '+set.d[i%3]+' m':''}`, btns:[['ok','Im Ziel',1],['no','Daneben',0]], unit:'Treffer'}
 ];
-const trainGame = id => TRAIN_GAMES.find(g=>g.id===id);
+const trainGame = id => TRAIN_GAMES.find(g=>g.id===id) || TEE_GAMES.find(g=>g.id===id);
 const trainList = () => Object.entries(store.data.training||{}).map(([id,t])=>({...t, id})).sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.createdAt||0)-(a.createdAt||0));
 const myTrain = () => trainList().filter(t=>t.profileId===S.me);
 const trainActive = () => myTrain().find(t=>t.status==='active');
@@ -2180,7 +2185,7 @@ function trainScore(t){
   if(g.kind==='strokes'){ const v=sum(sh.map(x=>+x||0)), par=sh.length*g.par; return {v, max:g.n*g.par, txt:`${v} Schläge`, vs:v-par, played:sh.length}; }
   const pts=sh.reduce((a,x)=>a+((g.btns.find(b=>b[0]===x)||[])[2]||0),0);
   const o={v:pts, max:g.n, txt:`${pts} von ${g.n}`};
-  if(g.id==='fir'){ o.L=sh.filter(x=>x==='L').length; o.R=sh.filter(x=>x==='R').length; }
+  if(g.btns.some(b=>b[0]==='L')){ o.L=sh.filter(x=>x==='L').length; o.R=sh.filter(x=>x==='R').length; }
   return o;
 }
 const trainBetter = (g,a,b) => g.kind==='strokes' ? a<b : a>b;
@@ -2321,10 +2326,163 @@ function viewBallPos(){
     <p class="small muted" style="margin:0">Das sind Richtwerte. Je nach Körperbau und Schwung können sie um eine Ballbreite abweichen. Eine Hilfe auf der Range: Leg einen Schläger auf die Ziellinie und einen quer dazu, wo der Ball liegen soll.</p>
   </div>`;
 }
+/* ---------- Training, Reiter «Abschlag»: Programm für Anfänger in sechs Stufen ----------
+   Jede Übung läuft wie ein Übungsspiel (kind 'shots', gespeichert in data.training mit game 'tee-…'), steht aber nicht in der Bestenliste.
+   goal = Treffer bis zum Ziel, days = an so vielen verschiedenen Tagen erreichen, all = zählt, sobald alle Bälle gespielt sind.
+   grp = drei Varianten im Wechsel, teeGroups zählt die Treffer pro Variante über alle Durchgänge. */
+const TEE_OK=[['ok','Geschafft',1],['no','Noch nicht',0]];
+const TEE_GAMES=[
+  {id:'tee-set', st:0, name:'Zehnmal hinstellen', dur:'10 Minuten', n:10, goal:8, unit:'Mal richtig', home:true, short:'Griff, Stand und Ball, jedes Mal von vorne aufgebaut.',
+    setup:'Driver und ein Ball auf dem Tee. Geschlagen wird nicht. Zuhause geht es auch ohne Tee, mit etwas Platz rundherum.',
+    rules:'Geh nach jedem Mal zwei Schritte weg und bau alles neu auf. Es zählt, wenn alle vier Punkte unten stimmen, bevor du etwas korrigierst.',
+    cues:['Griff: Die {linke} Hand ist oben, du siehst von ihr zwei Knöchel. Greif so locker, dass sich der Schlägerkopf noch leicht bewegen lässt.','Ball auf Höhe der Innenseite der {linken} Ferse.','Füsse etwas breiter als die Schultern.','{Rechte} Schulter etwas tiefer als die {linke}, Arme hängen locker.'],
+    fix:'Zeigen die Schultern {links} am Ziel vorbei, nimm die {rechte} Schulter ein wenig zurück.', label:i=>`Aufbau ${i+1}`, btns:TEE_OK, fig:'set'},
+  {id:'tee-turn', st:1, name:'Drehen ohne Schläger', dur:'5 Minuten', n:10, goal:8, unit:'Drehungen', home:true, short:'Arme vor der Brust kreuzen und nur den Körper drehen.',
+    setup:'Stell dich hin wie zum Abschlag, ohne Schläger. Kreuze die Arme vor der Brust.',
+    rules:'Dreh dich zurück, bis dein Rücken möglichst zum Ziel zeigt, und dann durch, bis die Brust zum Ziel schaut. Es zählt, wenn du dabei nicht wankst.',
+    cues:['Drehen, nicht zur Seite schieben.','Im Rückschwung spürst du Druck auf dem {rechten} Fuss, am Schluss steht fast alles Gewicht auf dem {linken}.','Dreh nur so weit, wie es ohne Ziehen im Rücken geht.'],
+    fix:'Kippt der Oberkörper beim Ausholen zum Ziel, dreh weniger weit und langsamer.', label:i=>`Drehung ${i+1}`, btns:TEE_OK, fig:'turn'},
+  {id:'tee-fin', st:1, name:'Finish halten', dur:'10 Minuten', n:10, goal:8, unit:'ruhige Finishs', home:true, short:'Probeschwünge ohne Ball, am Ende drei Sekunden stehen bleiben.',
+    setup:'Driver, kein Ball. Schau, dass rundherum und nach oben genug Platz ist.',
+    rules:'Schwing langsam durch und bleib am Ende stehen, bis du auf drei gezählt hast. Es zählt, wenn du nicht nachtreten musst. Nach fünf Schwüngen darfst du etwas schneller werden.',
+    cues:['Die Brust zeigt zum Ziel.','Das Gewicht ist auf dem {linken} Fuss, die {rechte} Ferse ist in der Luft.','Hol langsam aus, das Tempo kommt erst nach unten.'],
+    fix:'Fällst du nach hinten, ist das Gewicht {rechts} geblieben. Mach den Schwung kleiner.', label:i=>`Schwung ${i+1}`, btns:TEE_OK, fig:'fin'},
+  {id:'tee-feet', st:2, name:'Füsse zusammen', dur:'10 Minuten', n:10, goal:6, unit:'Treffer', club:true, pref:'mid', short:'Kleine Schläge mit geschlossenen Füssen, für Gleichgewicht und Rhythmus.',
+    setup:'Mittleres Eisen, Ball auf einem niedrigen Tee in der Mitte. Die Füsse stehen fast zusammen.',
+    rules:'Schwing von Hüfthöhe zu Hüfthöhe. Es zählt, wenn der Ball fliegt und du danach noch stehst. Die Weite ist egal.',
+    cues:['Arme und Brust bewegen sich zusammen.','Lass den Schläger pendeln, drück nicht nach.','Streif das Tee, schlag nicht auf den Boden.'],
+    fix:'Verlierst du das Gleichgewicht, schwingst du zu fest. Nimm die Hälfte der Kraft.', label:i=>`Ball ${i+1}`, btns:[['ok','Fliegt und ich stehe',1],['no','Nicht getroffen oder gewackelt',0]], fig:'feet'},
+  {id:'tee-half', st:2, name:'Halber Schwung', dur:'10 Minuten', n:10, goal:6, unit:'Treffer', club:true, pref:'mid', short:'Normaler Stand, Arme zurück und durch bis auf Schulterhöhe.',
+    setup:'Gleiches Eisen, Ball auf einem niedrigen Tee, Füsse schulterbreit.',
+    rules:'Hol aus, bis der {linke} Arm waagrecht ist, und schwing gleich weit durch. Es zählt, wenn der Ball in die Luft geht und du ruhig stehst.',
+    cues:['Zurück und durch gleich lang.','Zähl mit: «eins, zwei, drei» beim Ausholen, «vier» beim Treffen.','Schau auf das Tee, bis der Ball weg ist.'],
+    fix:'Triffst du nur die obere Hälfte des Balls, richtest du dich zu früh auf. Bleib mit der Brust länger über dem Ball.', label:i=>`Ball ${i+1}`, btns:[['ok','Sauber geflogen',1],['no','Nicht sauber',0]], fig:'half'},
+  {id:'tee-strike', st:3, name:'Haube liegen lassen', dur:'15 Minuten', n:10, goal:6, unit:'Treffer', club:true, pref:'D', short:'Mit dem Driver den Ball vom Tee wischen, ohne die Haube davor zu berühren.',
+    setup:'Ball auf dem Tee, halber Ball über dem Schlägerkopf. Leg die weiche Haube des Drivers etwa 30 cm vor den Ball auf die Ziellinie, also Richtung Ziel.',
+    rules:'Mach einen Schwung mit halber Länge und triff den Ball, ohne die Haube zu berühren. Es zählt, wenn der Ball fliegt und die Haube liegen bleibt. Leg nichts Hartes hin.',
+    cues:['Der Driver trifft den Ball leicht im Aufwärtsschwung.','{Rechte} Schulter beim Hinstellen etwas tiefer, der Kopf bleibt hinter dem Ball.','Du willst nur den Ball vom Tee nehmen, nicht den Boden treffen.'],
+    fix:'Triffst du die Haube, kommt der Schläger zu steil. Prüfe, ob der Ball wirklich bei der {linken} Ferse liegt.', label:i=>`Ball ${i+1}`, btns:[['ok','Ball fliegt, Haube liegt',1],['no','Haube oder kein Treffer',0]], fig:'cover'},
+  {id:'tee-ladder', st:3, name:'Halb, dreiviertel, voll', dur:'10 Minuten', n:9, goal:6, unit:'Treffer', club:true, pref:'D', short:'Je drei Bälle, der Schwung wird länger, das Tempo bleibt gleich.',
+    setup:'Driver, neun Bälle. Zwischen zwei Bällen einmal ohne Ball schwingen.',
+    rules:'Drei Bälle mit halbem Schwung, drei mit dreiviertel, drei mit vollem. Es zählt, wenn der Ball fliegt und du das Finish halten kannst.',
+    cues:['Nur die Länge ändert sich, nicht die Kraft.','Klappt der volle Schwung nicht, geh zurück zum halben.'],
+    fix:'Wird es beim vollen Schwung wild, bleib vorerst bei dreiviertel. Damit kannst du auch auf dem Platz spielen.', label:i=>`${['Halb','Dreiviertel','Voll'][Math.floor(i/3)%3]} · Ball ${i%3+1}`, btns:[['ok','Getroffen und gestanden',1],['no','Noch nicht',0]], fig:'ladder'},
+  {id:'tee-height', st:4, name:'Welche Teehöhe passt?', dur:'15 Minuten', n:15, all:true, unit:'Treffer', club:true, pref:'D', grp:['Tief','Mittel','Hoch'], short:'Drei Teehöhen im Wechsel, die App zählt mit.',
+    setup:'Driver, 15 Bälle. Tief heisst: Die Oberkante des Balls ist auf Höhe des Schlägerkopfs. Mittel: Der halbe Ball schaut darüber. Hoch: Fast der ganze Ball schaut darüber.',
+    rules:'Wechsle nach jedem Ball die Höhe, die App sagt dir welche. Es zählt ein Ball, der sauber fliegt, egal wie weit.',
+    cues:['Der Schwung bleibt gleich, nur das Tee ändert sich.','Stell dich bei jedem Ball neu hin.'],
+    fix:'Fliegen die Bälle steil in den Himmel, ist das Tee zu hoch oder der Schwung zu steil.', btns:[['ok','Sauber geflogen',1],['no','Nicht sauber',0]], fig:'height'},
+  {id:'tee-tempo', st:4, name:'Welches Tempo passt?', dur:'15 Minuten', n:15, all:true, unit:'Treffer', club:true, pref:'D', grp:['Ruhig','Zügig','Kräftig'], short:'Drei Tempi im Wechsel. So findest du heraus, wie fest du schwingen kannst.',
+    setup:'Driver, 15 Bälle, die Teehöhe, die dir am besten passt. Such dir ein Ziel und denk dir links und rechts davon je 20 m dazu.',
+    rules:'Ruhig ist etwa die halbe Kraft, zügig drei Viertel, kräftig alles, was du noch im Gleichgewicht schaffst. Es zählt, wenn der Ball fliegt und im Streifen landet.',
+    cues:['Halte jedes Finish, auch beim kräftigen Schwung.','Das Ausholen bleibt immer langsam.'],
+    fix:'Triffst du mit ruhigem Tempo am besten, ist das ein gutes Zeichen: Nimm es mit auf den Platz.', btns:[['ok','Im Streifen',1],['no','Daneben',0]], fig:'tempo'},
+  {id:'tee-fw', st:5, name:'Zehn Abschläge wie auf dem Platz', dur:'20 Minuten', n:10, goal:5, days:2, unit:'im Streifen', club:true, pref:'D', short:'Jeder Ball mit neuem Ziel und fester Vorbereitung. An zwei Tagen schaffen.',
+    setup:'Such dir für jeden Ball ein neues Ziel auf der Range und denk dir einen Streifen von etwa 40 m Breite.',
+    rules:'Vor jedem Ball gleich: hinter dem Ball das Ziel anschauen, ein Probeschwung, hinstellen, schlagen. Nur ein Ball pro Ziel. Es zählt, was im Streifen landet.',
+    cues:['Nimm die Teehöhe und das Tempo, die bei dir am besten funktioniert haben.','Such dir einen Punkt kurz vor dem Ball, der auf der Linie zum Ziel liegt, und richte den Schläger danach aus.','Nach einem schlechten Ball zuerst durchatmen, dann alles wieder von vorne.'],
+    fix:'Verfehlst du immer auf die gleiche Seite, leg einen Schläger auf den Boden und prüfe, wohin deine Füsse zeigen.', label:i=>`Abschlag ${i+1} · neues Ziel`, btns:[['L','← Links',0],['ok','Im Streifen',1],['R','Rechts →',0]], fig:'fw'}
+].map(g=>({...g, area:'tee', kind:'shots', label:g.label||(i=>`${g.grp[i%3]} · Ball ${Math.floor(i/3)+1}`)}));
+const TEE_STAGES=[
+  {t:'Richtig hinstehen', z:'Du stehst jedes Mal gleich zum Ball, ohne lange zu überlegen.'},
+  {t:'Drehen und stehen bleiben', z:'Du drehst den Körper und bleibst am Schluss ruhig stehen.'},
+  {t:'Kleiner Schwung', z:'Du triffst den Ball mit einem kurzen, lockeren Schwung.'},
+  {t:'Mit dem Driver treffen', z:'Du nimmst den Ball mit dem Driver sauber vom Tee.'},
+  {t:'Deinen Schwung finden', z:'Du weisst, mit welcher Teehöhe und welchem Tempo du am besten triffst.'},
+  {t:'Bereit für den Platz', z:'Jeder zweite Abschlag bleibt im Spiel, an zwei verschiedenen Tagen.'}
+];
+const TEE_HELP=[
+  ['Der Ball dreht stark nach {rechts}','Die Schlagfläche ist beim Treffen offen, oft kommt der Schläger dazu von aussen. Prüfe den Griff: Siehst du an der {linken} Hand zwei Knöchel? Dann mit halbem Schwung weiter.','tee-half'],
+  ['Der Ball dreht stark nach {links}','Die Schlagfläche schliesst zu früh, oder die Schultern zeigen schon beim Hinstellen {links} am Ziel vorbei. Fang beim Aufbau an.','tee-set'],
+  ['Ich treffe nur die obere Hälfte, der Ball rollt','Meist richtest du dich vor dem Treffen auf oder willst den Ball hochheben. Der Schläger macht das von selbst.','tee-half'],
+  ['Der Ball steigt fast senkrecht','Der Schläger kommt zu steil von oben. Das Tee etwas tiefer stecken und die Übung mit der Haube machen.','tee-strike'],
+  ['Ich schlage in den Boden vor dem Ball','Das Gewicht bleibt {rechts} hängen, oder du stehst zu nah am Ball.','tee-fin'],
+  ['Ich schlage ganz daneben','Das passiert allen am Anfang. Mach den Schwung kleiner, bis du wieder triffst, und werde erst dann länger.','tee-feet']
+];
+const teeGame = id => TEE_GAMES.find(g=>g.id===id);
+const teeDone = id => myTrain().filter(t=>t.game===id && t.status==='done');
+const teeHit = (g,t) => g.all ? (t.shots||[]).length>=g.n : trainScore(t).v>=g.goal;
+function teeState(g){
+  const list=teeDone(g.id), days=new Set(list.filter(t=>teeHit(g,t)).map(t=>t.date)).size, need=g.days||1;
+  return {ok:days>=need, days, need, tried:list.length, best:list.length?Math.max(...list.map(t=>trainScore(t).v)):null};
+}
+const teeGoalTxt = g => g.all ? `Ziel: alle ${g.n} Bälle spielen` : `Ziel: ${g.goal} von ${g.n}${g.days?` an ${g.days} Tagen`:''}`;
+const teeNext = () => TEE_GAMES.find(g=>!teeState(g).ok);
+function teeGroups(id){
+  const g=teeGame(id), r=g.grp.map(n=>({n, ok:0, all:0}));
+  teeDone(id).forEach(t=>(t.shots||[]).forEach((x,i)=>{ const o=r[i%3]; o.all++; if(x==='ok') o.ok++; }));
+  if(r.some(o=>o.all<5)) return {r, win:null, few:true};
+  const s=r.slice().sort((a,b)=>b.ok/b.all-a.ok/a.all), clear=(s[0].ok/s[0].all-s[1].ok/s[1].all)>=0.2-1e-9;
+  return {r, win:clear?s[0]:null};
+}
+function teeDrillFig(k, L){
+  // Figuren von vorne, Ziel rechts im Bild; Posen aus dem Schwung-Vergleich, für den Driver angepasst
+  const P=SW_POSES.fo, wrap=(svgs,caps)=>`<div class="tee-figs n${svgs.length}">${svgs.map((s,i)=>`<div class="sw-box"><div class="sw-wrap ${L?'lefty':''}">${s}</div><small>${caps[i]}</small></div>`).join('')}</div>`;
+  const drv={...P[0], hd:[91,93], nk:[95,108], sL:[117,113], sR:[77,121], eL:[116,143], eR:[91,148], h:[108,173], aL:[124,236], tL:[135,239], aR:[69,236], tR:[59,239], kL:[119,199], kR:[77,199], c:[111,231]};
+  const near=p=>({...p, aL:[108,236], tL:[117,239], kL:[109,199], aR:[92,236], tR:[82,239], kR:[91,199]});
+  const cross=(p,h,el,er)=>({...p, h, eL:el, eR:er, c:h});
+  const f=(p,o={})=>swFigure('fo', o.i??0, {help:false, pose:p, ...o});
+  if(k==='set') return wrap([f(drv,{ball:[121,230], tee:true})],['Hinstellen, von vorne'])+bpFig(BP_SHOTS[0], L);
+  if(k==='turn') return wrap([f(cross(P[3],[97,130],[108,136],[86,134]),{club:false,ball:null,i:3}), f(cross(P[7],[113,130],[122,136],[104,134]),{club:false,ball:null,i:7})],['Zurück','Durch']);
+  if(k==='fin') return wrap([f(P[3],{ball:null,i:3}), f(P[7],{ball:null,i:7})],['Ausholen','Finish, drei Sekunden']);
+  if(k==='feet') return wrap([f(near(P[1]),{ball:[100,232],tee:true,i:1}), f(near(P[6]),{ball:null,i:6})],['Bis Hüfthöhe','Gleich weit durch']);
+  if(k==='half') return wrap([f(P[2],{ball:[100,232],tee:true,i:2}), f(P[6],{ball:null,i:6})],['Arm waagrecht','Durch']);
+  const svg=(h,label,body)=>`<svg viewBox="0 0 340 ${h}" class="bp-svg" role="img" aria-label="${label}"><rect width="340" height="${h}" rx="12" fill="var(--accent-soft)" opacity=".5"/>${body}</svg>`;
+  const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)" ${o}>${s}</text>`;
+  const mx=x=>L?340-x:x, flip=b=>L?`<g transform="translate(340 0) scale(-1 1)">${b}</g>`:b;
+  const teeBall=(x,y,g)=>`<path d="M${x-5} ${y+9} h10 l-3 5 v${g-y-14} h-4 v-${g-y-14}Z" fill="var(--accent)"/><circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#888"/>`;
+  const head=(x,g)=>`<path d="M${x} ${g} v-26 q-34 -8 -40 14 q-1 12 6 12Z" fill="var(--figback)" stroke="var(--fig)" stroke-width="2"/>`;
+  if(k==='cover') return svg(130,'Ball auf dem Tee, die Haube liegt Richtung Ziel', flip(`<line x1="14" y1="104" x2="326" y2="104" stroke="var(--figback)" stroke-width="3"/>
+    <path d="M30 62 Q118 124 290 26" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M292 25 l-14 1 l7 11Z" fill="var(--accent)"/>
+    ${teeBall(150,80,104)}<rect x="228" y="84" width="54" height="19" rx="9" fill="var(--fig)"/>`)+tx(mx(150),123,'Ball')+tx(mx(255),123,'Haube')+tx(mx(296),18,'Ziel')+tx(mx(200),123,'30 cm'));
+  if(k==='height') return svg(112,'Drei Teehöhen: tief, mittel, hoch', [[70,70,'Tief'],[180,60,'Mittel'],[290,52,'Hoch']].map(([x,y,n])=>[L?x-20:x,y,n]).map(([x,y,n])=>flip(head(mx(x)-14,88)+teeBall(mx(x),y,88))+tx(L?x+10:x-10,106,n)).join('')+`<line x1="14" y1="88" x2="326" y2="88" stroke="var(--figback)" stroke-width="2"/>`);
+  const bars=(xs)=>svg(96,xs.map(x=>x[0]).join(', '), xs.map(([n,w],i)=>`<text x="14" y="${25+i*28}" font-size="12" font-weight="600" fill="var(--ink)">${n}</text><rect x="96" y="${14+i*28}" width="228" height="14" rx="7" fill="var(--surface2)"/><rect x="96" y="${14+i*28}" width="${228*w}" height="14" rx="7" fill="var(--accent)"/>`).join(''));
+  if(k==='ladder') return bars([['Halb',.5],['Dreiviertel',.75],['Voll',1]]);
+  if(k==='tempo') return bars([['Ruhig',.5],['Zügig',.75],['Kräftig',.95]]);
+  if(k==='fw') return svg(150,'Streifen von 40 Metern Breite um das Ziel', `<path d="M120 138 L142 22 h56 L220 138Z" fill="var(--accent)" opacity=".25"/><path d="M120 138 L142 22 M220 138 L198 22" stroke="var(--accent)" stroke-width="2"/><line x1="170" y1="126" x2="170" y2="34" stroke="var(--fig)" stroke-width="2" stroke-dasharray="5 5"/><path d="M170 34 v-20 l15 6 l-15 6" fill="var(--flag)" stroke="var(--fig)" stroke-width="1.5"/><circle cx="170" cy="132" r="6" fill="#fff" stroke="#888"/>`+tx(60,80,'Links')+tx(280,80,'Rechts')+tx(244,30,'40 m'));
+  return '';
+}
+function teeGroupBox(id){
+  const g=teeGame(id), x=teeGroups(id); if(!x.r.some(o=>o.all)) return '';
+  return `<div class="stack" style="gap:6px">${x.r.map(o=>`<div class="bp-weight"><span class="tee-gn">${o.n}</span><div class="bp-bar"><i style="width:${o.all?Math.round(o.ok/o.all*100):0}%"></i></div><span class="num">${o.ok} von ${o.all}</span></div>`).join('')}
+    <p class="small muted" style="margin:0">${x.few?'Spiel einen ganzen Durchgang, dann vergleicht die App.':x.win?`Im Moment triffst du mit «${x.win.n}» am besten. Ein weiterer Durchgang macht das Ergebnis sicherer.`:'Noch kein klarer Unterschied. Spiel einen weiteren Durchgang oder nimm, was sich am ruhigsten anfühlt.'}</p></div>`;
+}
+function teeDoneBox(g, t){
+  const hit=teeHit(g,t), z=teeState(g), nx=teeNext(), stOk=TEE_GAMES.filter(x=>x.st===g.st).every(x=>teeState(x).ok);
+  const msg = hit && !z.ok ? `Ziel für heute erreicht. Schaff es noch an einem anderen Tag, dann ist die Stufe geschafft.`
+    : hit ? (stOk?`Ziel erreicht, Stufe ${g.st+1} ist geschafft.`:'Ziel erreicht.')
+    : g.all ? `Für den Vergleich fehlen noch Bälle: ${(t.shots||[]).length} von ${g.n} gespielt.`
+    : `${teeGoalTxt(g)}. ${swSide(g.fix)}`;
+  return `<div class="card stack"><p style="margin:0">${esc(msg)}</p>${g.grp?teeGroupBox(g.id):''}
+    ${z.ok&&nx?`<button class="btn primary block" data-a="trainOpen" data-v="${nx.id}">Weiter: ${esc(nx.name)}</button>`:z.ok&&hit?'<p style="margin:0"><b>Du hast das ganze Programm geschafft.</b></p>':''}</div>`;
+}
+function viewTee(){
+  const L=swLefty(), st=TEE_GAMES.map(g=>({g, s:teeState(g)})), nDone=st.filter(x=>x.s.ok).length, nx=teeNext(), act=trainActive();
+  const cur=nx?nx.st:-1, open=S.teeOpen==null?cur:S.teeOpen, mine=[['tee-height','Teehöhe'],['tee-tempo','Tempo']].filter(([id])=>teeDone(id).length);
+  return `<div class="stack">
+    <p class="muted" style="margin:0">Ein Programm für Anfänger: in sechs Stufen vom ersten Hinstellen bis zum Abschlag auf dem Platz. Jede Stufe hat ein Ziel und eine oder zwei Übungen.</p>
+    <div class="seg">${[['r','Rechtshänder'],['l','Linkshänder']].map(([k,l])=>`<button data-a="swHand" data-v="${k}" aria-pressed="${(L?'l':'r')===k}">${l}</button>`).join('')}</div>
+    ${act?`<button class="card tr-resume" data-a="trainResume" data-v="${act.id}"><b>Laufendes Training: ${esc(trainGame(act.game).name)}</b><span class="small">${trainScore(act).txt} · antippen zum Weitermachen</span></button>`:''}
+    <div class="card stack" style="gap:10px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Dein Stand</h3><span class="num small">${nDone} von ${st.length} Übungen</span></div>
+      <div class="bp-bar" style="flex:none"><i style="width:${nDone/st.length*100}%"></i></div>
+      ${nx?`<div class="small muted">Als Nächstes · Stufe ${nx.st+1}: ${TEE_STAGES[nx.st].t}</div><button class="btn primary block" data-a="trainOpen" data-v="${nx.id}">${esc(nx.name)}</button>`
+        :`<p style="margin:0"><b>Programm geschafft.</b> Wiederhole ab und zu Stufe 6 oder spiel «Fairways in Regulation» bei den Übungsspielen, dort ist der Streifen schmaler.</p>`}</div>
+    ${mine.length?`<div class="card stack"><h3 style="margin:0">Dein Schwung bisher</h3>${mine.map(([id,l])=>`<div><div class="eyebrow" style="margin-bottom:6px">${l}</div>${teeGroupBox(id)}</div>`).join('')}</div>`:''}
+    <div class="list">${TEE_STAGES.map((s,i)=>{ const xs=st.filter(x=>x.g.st===i), ok=xs.every(x=>x.s.ok), o=open===i;
+      return `<button class="li tee-st" data-a="teeStage" data-v="${i}" aria-expanded="${o}"><span class="tee-no ${ok?'ok':i===cur?'cur':''}">${ok?'✓':i+1}</span><div class="main"><div class="t">${s.t}</div><div class="s">${s.z}</div></div><span class="chev">${o?'▴':'▾'}</span></button>
+        ${o?xs.map(({g,s:z})=>`<button class="li tee-dr" data-a="trainOpen" data-v="${g.id}"><div class="main"><div class="t">${z.ok?'✓ ':''}${esc(g.name)}</div><div class="s">${esc(g.short)}</div><div class="s"><b>${teeGoalTxt(g)}</b>${z.tried?` · bisher ${z.best}${z.need>1?`, ${Math.min(z.days,z.need)} von ${z.need} Tagen`:''}`:''}${g.home?' · geht auch zuhause':''}</div></div><span class="chev">›</span></button>`).join(''):''}`; }).join('')}</div>
+    <div class="section" style="margin-top:8px"><h3>Was macht dein Ball?</h3><div class="list">${TEE_HELP.map(([t,d,id])=>`<details class="acc"><summary>${esc(swSide(t))}</summary><p>${esc(swSide(d))}</p><div style="padding:0 14px 14px"><button class="btn small" data-a="trainOpen" data-v="${id}">Übung: ${esc(teeGame(id).name)}</button></div></details>`).join('')}</div></div>
+    <div class="card stack" style="gap:8px"><h3 style="margin:0">So übst du</h3>
+      <ul class="sw-list"><li>Zweimal pro Woche reicht. Rechne mit etwa einer Woche pro Stufe, bei manchen dauert es länger.</li><li>Wärm dich fünf Minuten auf und hör nach etwa 50 Bällen auf. Müde Schwünge bringen wenig.</li><li>Denk beim Schlagen nur an eine Sache, am besten an das Ziel.</li><li>Tut etwas weh, brich ab. Kommst du nicht weiter, hilft eine Stunde beim Golflehrer mehr als hundert Bälle.</li><li>Du kannst jede Stufe jederzeit öffnen, gesperrt ist nichts.</li></ul></div>
+    <p class="small muted" style="margin:0">Der Driver ist der schwierigste Schläger. Triffst du mit einem Hybrid oder Holz besser, nimm ab Stufe 4 diesen. Den Schläger wählst du bei jeder Übung. Mit Hybrid und Holz muss das Tee tiefer sein.</p>
+  </div>`;
+}
+
 function viewTrain(){
   const p=meProf(); if(!p) return '<div class="empty"><b>Kein Profil gewählt</b></div>';
-  const tabs=`<div class="seg" style="margin-bottom:12px">${[['games','Übungsspiele'],['pos','Ballposition']].map(([k,l])=>`<button data-a="trainTab" data-v="${k}" aria-pressed="${(S.trainTab||'games')===k}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="seg" style="margin-bottom:12px">${[['games','Übungsspiele'],['tee','Abschlag'],['pos','Ballposition']].map(([k,l])=>`<button data-a="trainTab" data-v="${k}" aria-pressed="${(S.trainTab||'games')===k}">${l}</button>`).join('')}</div>`;
   if(S.trainTab==='pos') return tabs + viewBallPos();
+  if(S.trainTab==='tee') return tabs + viewTee();
   const act=trainActive(), {tips, rounds}=trainTips();
   return tabs + `<div class="stack">
     <p class="muted" style="margin:0">Übungsspiele mit Wertung für Putten, kurzes Spiel und Range. Jedes Ergebnis wird gespeichert, so siehst du deinen Fortschritt.</p>
@@ -2343,12 +2501,15 @@ function viewTrainGame(id){
   const list=myTrain().filter(t=>t.game===id), b=trainBest(id), act=trainActive();
   S.trainSet ||= {}; const set=S.trainSet[id] ||= {club:'', d:['40','60','80']};
   const bag=myBag(), clubs=allClubs(bag).filter(c=>bag.clubs[c.id]&&bag.clubs[c.id].in && !isPutter(c) && (id!=='sml' || c.g==='wedge'));
-  if(g.club && !set.club) set.club = (id==='fir' ? (clubs.find(c=>c.id==='D')||clubs[0]) : (clubs.find(c=>c.g==='wedge')||clubs[0]))?.id || '';
+  if(g.club && !set.club) set.club = (id==='fir' || g.pref==='D' ? (clubs.find(c=>c.id==='D')||clubs[0]) : g.pref==='mid' ? (['E7','E8','E6'].map(k=>clubs.find(c=>c.id===k)).find(Boolean)||clubs.find(c=>c.g==='iron')||clubs[0]) : (clubs.find(c=>c.g==='wedge')||clubs[0]))?.id || '';
   return `<div class="stack">
-    <div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge">${TRAIN_AREAS.find(a=>a[0]===g.area)[1]}</span><span class="badge">${g.dur}</span>${b?`<span class="badge">Bestwert ${b.v}</span>`:''}</div>
-    <div class="card stack"><div><div class="eyebrow">Aufbau</div><p style="margin:4px 0 0">${esc(g.setup)}</p></div>
-      <div><div class="eyebrow">So geht's und so wird gezählt</div><p style="margin:4px 0 0">${esc(g.rules)}</p></div></div>
-    ${g.club?`<label class="f">Schläger<select class="in" id="tr-club" data-f="trainSet.club">${clubs.length?clubs.map(c=>`<option value="${c.id}" ${set.club===c.id?'selected':''}>${esc(c.name)}${bag.clubs[c.id].model?' · '+esc(bag.clubs[c.id].model):''}</option>`).join(''):'<option value="">Kein passender Schläger im Bag</option>'}</select></label>`:''}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><span class="badge">${g.area==='tee'?`Abschlag · Stufe ${g.st+1}`:TRAIN_AREAS.find(a=>a[0]===g.area)[1]}</span><span class="badge">${g.dur}</span>${g.area==='tee'?`<span class="badge">${teeGoalTxt(g)}</span>`:''}${b?`<span class="badge">Bestwert ${b.v}</span>`:''}</div>
+    ${g.fig?teeDrillFig(g.fig, swLefty()):''}
+    <div class="card stack"><div><div class="eyebrow">Aufbau</div><p style="margin:4px 0 0">${esc(swSide(g.setup))}</p></div>
+      <div><div class="eyebrow">So geht's und so wird gezählt</div><p style="margin:4px 0 0">${esc(swSide(g.rules))}</p></div>
+      ${g.cues?`<div><div class="eyebrow">Darauf achten</div><ul class="sw-list" style="margin-top:4px">${g.cues.map(c=>`<li>${esc(swSide(c))}</li>`).join('')}</ul></div><div><div class="eyebrow">Wenn es nicht klappt</div><p style="margin:4px 0 0">${esc(swSide(g.fix))}</p></div>`:''}</div>
+    ${g.grp&&teeDone(id).length?`<div class="card stack"><h3 style="margin:0">Dein Vergleich</h3>${teeGroupBox(id)}</div>`:''}
+    ${g.club?`<label class="f">Schläger<select class="in" id="tr-club" data-f="trainSet.club">${clubs.length?clubs.map(c=>`<option value="${c.id}" ${set.club===c.id?'selected':''}>${esc(c.name)}${bag.clubs[c.id].model?' · '+esc(bag.clubs[c.id].model):''}</option>`).join(''):`<option value="">${g.area==='tee'?'Noch kein Schläger im Bag, geht auch so':'Kein passender Schläger im Bag'}</option>`}</select></label>`:''}
     ${g.dists?`<div><div class="eyebrow" style="margin-bottom:6px">Distanzen in Metern</div><div class="grid3">${['Kurz','Mittel','Lang'].map((l,i)=>`<label class="f">${l}<input class="in num" type="number" inputmode="numeric" id="tr-d${i}" data-f="trainSet.d.${i}" value="${esc(set.d[i]||'')}"></label>`).join('')}</div></div>`:''}
     ${act && act.game!==id?`<div class="warnbar">Es läuft noch «${esc(trainGame(act.game).name)}». Schliesse es zuerst ab.</div><button class="btn block" data-a="trainResume" data-v="${act.id}">Zum laufenden Training</button>`
       :act?`<button class="btn primary block big" data-a="trainResume" data-v="${act.id}">Weitermachen</button>`
@@ -2381,7 +2542,8 @@ function viewTrainPlay(t){
       ${g.kind==='streak'?`<div><span class="eyebrow">Aktuelle Serie</span><b class="num">${s.cur}</b></div>`:''}
       ${s.L!=null?`<div><span class="eyebrow">Links / rechts</span><b class="num">${s.L} / ${s.R}</b></div>`:''}</div>
     ${body}
-    <details class="acc"><summary>Regeln</summary><p>${esc(g.setup)} ${esc(g.rules)}</p></details>
+    ${g.cues?`<div class="card"><div class="eyebrow">Darauf achten</div><ul class="sw-list" style="margin-top:4px">${g.cues.map(c=>`<li>${esc(swSide(c))}</li>`).join('')}</ul></div>`:''}
+    <details class="acc"><summary>Regeln</summary><p>${esc(swSide(g.setup))} ${esc(swSide(g.rules))}</p></details>
   </div>`;
 }
 function viewTrainDone(t){
@@ -2390,9 +2552,10 @@ function viewTrainDone(t){
   return `<div class="stack">
     <div class="card tr-done">${rec&&prev.length?CROWN:''}<div class="eyebrow">${esc(g.name)} · ${fmtDate(t.date)}</div><div class="tr-big num">${s.txt}</div>
       <div class="small muted">${rec&&prev.length?'Neuer Bestwert!':prev.length?`Bestwert bisher ${g.kind==='strokes'?Math.min(...prev):Math.max(...prev)}`:'Dein erster Durchgang, ab jetzt siehst du den Fortschritt.'}${s.vs!=null?` · ${fmtPar(s.vs)} zu Par`:''}${s.L!=null?` · links ${s.L}, rechts ${s.R}`:''}</div></div>
-    <button class="btn primary block" data-a="trainStart" data-v="${g.id}">Nochmals spielen</button>
+    ${g.area==='tee'?teeDoneBox(g, t):''}
+    <button class="btn ${g.area==='tee'&&teeState(g).ok?'':'primary'} block" data-a="trainStart" data-v="${g.id}">${g.area==='tee'?'Nochmals üben':'Nochmals spielen'}</button>
     <button class="btn block" data-a="trainOpen" data-v="${g.id}">Verlauf ansehen</button>
-    <button class="btn block" data-a="trainHub">Zum Training</button>
+    <button class="btn block" data-a="trainHub"${g.area==='tee'?' data-tab="tee"':''}>${g.area==='tee'?'Zum Programm':'Zum Training'}</button>
   </div>`;
 }
 
@@ -3757,7 +3920,7 @@ dl: [
 const SW_NAMES=['Ansprechen','Rückschwung, Schaft waagrecht','Linker Arm waagrecht','Oberster Punkt','Abschwung','Treffmoment','Durchschwung, Schaft waagrecht','Finish'];
 
 function swFigure(view, i, opt={}){
-  const P=SW_POSES[view][i], f=n=>n.toFixed(1), pt=a=>`${f(a[0])},${f(a[1])}`;
+  const P=opt.pose||SW_POSES[view][i], f=n=>n.toFixed(1), pt=a=>`${f(a[0])},${f(a[1])}`;
   const line=(a,b,w,cls)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke-width="${w}" class="${cls}"/>`;
   const limb=(pts,w,cls)=>`<polyline points="${pts.map(pt).join(' ')}" stroke-width="${w}" class="${cls}" fill="none"/>`;
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
@@ -3788,7 +3951,7 @@ function swFigure(view, i, opt={}){
       help+=line([A.pL[0]+8,130],[A.pL[0]+8,236],1.2,'sw-help3');    // linke Hüfte
     }
   }
-  const ball = view==='fo' ? [100,236] : [152,236];
+  const ball = opt.ball || (view==='fo' ? [100,236] : [152,236]);
   return `<svg viewBox="${view==='fo'?'12 38 210 208':'24 46 156 200'}" class="sw-fig" role="img" aria-label="${SW_NAMES[i]}, ${view==='fo'?'von vorne':'von hinten'}">
     <line x1="0" y1="240" x2="230" y2="240" class="sw-ground"/>
     ${leg(back)}${view==='dl'?arm(back):''}
@@ -3797,12 +3960,11 @@ function swFigure(view, i, opt={}){
     ${leg(front)}
     ${view==='fo'?arm(back):''}
     <circle cx="${f(P.hd[0])}" cy="${f(P.hd[1])}" r="11.5" class="sw-head"/>
-    ${line(butt,head,2.6,'sw-club')}
-    <circle cx="${f(head[0])}" cy="${f(head[1])}" r="4" class="sw-clubhead"/>
+    ${opt.club===false?'':line(butt,head,2.6,'sw-club')+`<circle cx="${f(head[0])}" cy="${f(head[1])}" r="4" class="sw-clubhead"/>`}
     ${arm(front)}
     <circle cx="${f(P.h[0])}" cy="${f(P.h[1])}" r="5" class="sw-hand"/>
     <g class="sw-helps">${help}</g>
-    ${i<6?`<circle cx="${ball[0]}" cy="${ball[1]+1}" r="2.6" class="sw-ball"/>`:''}
+    ${opt.tee?`<line x1="${ball[0]}" y1="${ball[1]+3}" x2="${ball[0]}" y2="239" stroke="var(--accent)" stroke-width="2"/>`:''}${i<6&&opt.ball!==null?`<circle cx="${ball[0]}" cy="${ball[1]+1}" r="2.6" class="sw-ball"/>`:''}
   </svg>`;
 }
 
@@ -4027,7 +4189,7 @@ function viewPlayHub(){
     <div class="hub-grid">
       <button class="hub-btn" data-a="cmpOpen" data-v="">${HUB_ICON.cmp}<b>Runden vergleichen</b><span>Zwei Runden nebeneinander</span></button>
       <button class="hub-btn" data-a="anaOpen" data-v="">${HUB_ICON.ana}<b>Lochanalyse</b><span>Jedes Loch im Rückblick</span></button>
-      <button class="hub-btn wide" data-a="trainHub">${HUB_ICON.train}<b>Training</b><span>Übungsspiele für Putten, kurzes Spiel und Range, mit Vorschlägen aus deiner Statistik</span></button>
+      <button class="hub-btn wide" data-a="trainHub">${HUB_ICON.train}<b>Training</b><span>Abschlag lernen in sechs Stufen, dazu Übungsspiele für Putten, kurzes Spiel und Range</span></button>
       <button class="hub-btn wide" data-a="swingOpen">${HUB_ICON.swing}<b>Schwung-Vergleich</b><span>Die acht Phasen des Eisenschwungs, von vorne und von hinten, mit deinem eigenen Video daneben</span></button>
     </div>
     <h3 style="margin-top:10px">Meine Runden</h3>
@@ -4501,7 +4663,7 @@ function viewHome(){
         <div class="score-big num">${lst.strokes||'–'}<small>${fmtPar(lst.vs)}${last.ch!=null?' · '+lst.pts+' P':''}</small></div></button></div></div>`:''}
     <div class="home-go">
       ${a?'':`<button class="hub-btn" data-a="tab" data-v="play">${ICON.play}<b>Spielen</b><span>Neue Runde und alle bisherigen Runden</span></button>`}
-      <button class="hub-btn${a?' wide':''}" data-a="trainHub">${HUB_ICON.train}<b>Training</b><span>Übungsspiele für Putten, kurzes Spiel und Range</span></button>
+      <button class="hub-btn${a?' wide':''}" data-a="trainHub">${HUB_ICON.train}<b>Training</b><span>Abschlag lernen, Übungsspiele für Putten, kurzes Spiel und Range</span></button>
     </div>
   </section>`;
 }
@@ -4916,6 +5078,7 @@ document.addEventListener('click', e=>{
     case 'theme': ls('golfsc-theme', v); applyTheme(); render(); break;
     case 'themeCycle': { const i=THEMES.findIndex(x=>x[0]===themeNow()), nx=THEMES[(i+1)%THEMES.length]; ls('golfsc-theme', nx[0]); applyTheme(); render(); toast('Darstellung: '+nx[1]); break; }
     case 'trainTab': S.trainTab=v; render(); break;
+    case 'teeStage': { const nx=teeNext(), cur=nx?nx.st:-1, o=S.teeOpen==null?cur:S.teeOpen; S.teeOpen = o===+v ? -1 : +v; render(); break; }
     case 'bpShot': S.bpShot=v; render(); break;
     case 'rsetOpen': { const rr=S.rounds[v]; if(rr){ rsetOpen(rr); render(); } break; }
     case 'rsetCancel': S.rset=null; render(); break;
@@ -4931,7 +5094,7 @@ document.addEventListener('click', e=>{
     case 'swStep': if(SW.video){ SW.video.pause(); SW.video.currentTime=Math.max(0,Math.min(SW.video.duration||0, SW.video.currentTime+(+v)/30)); swAfterRender(); } break;
     case 'swPlay': if(SW.video){ if(SW.video.paused){ if(SW.video.ended) SW.video.currentTime=0; SW.video.playbackRate=0.25; SW.video.play().catch(()=>{}); } else SW.video.pause(); } break;
     case 'swMark': swMark(); break;
-    case 'trainHub': S.view={name:'train'}; S.confirm=null; render(); window.scrollTo(0,0); break;
+    case 'trainHub': if(b.dataset.tab){ S.trainTab=b.dataset.tab; S.teeOpen=null; } S.view={name:'train'}; S.confirm=null; render(); window.scrollTo(0,0); break;
     case 'trainOpen': S.view={name:'trainGame', id:v, from:{name:'train'}}; S.confirm=null; render(); window.scrollTo(0,0); break;
     case 'trainStart': { const g=trainGame(v); if(!g) break; const act=trainActive(); if(act){ S.view={name:'trainPlay', id:act.id, from:{name:'train'}}; render(); break; }
       const set=(S.trainSet||{})[v]||{}; const id='t'+uid(), now=Date.now();
